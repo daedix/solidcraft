@@ -146,6 +146,13 @@ def snapshot_manifest(commit):
     return json.loads(git("show", f"{commit}:{MANIFEST}"))
 
 
+def has_snapshot_manifest(commit):
+    return subprocess.run(
+        ("git", "cat-file", "-e", f"{commit}:{MANIFEST}"), check=False,
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    ).returncode == 0
+
+
 def release_names(label, revision):
     return (f"release/crates-{label}-r{revision}", f"refs/tags/crates/{label}-r{revision}")
 
@@ -173,6 +180,10 @@ def choose_revision(label, source, upstream, requested, refs):
                 commit = local or remote
                 if not commit:
                     continue
+                if not has_snapshot_manifest(commit):
+                    if is_ancestor(commit, source):
+                        return revision, "", candidate_label
+                    raise ReleaseError(f"{branch_ref} has no release manifest and is not an ancestor of the current source")
                 info = snapshot_manifest(commit)
                 if info["upstream"] == upstream:
                     revisions[revision] = (candidate_label, commit, info)
@@ -184,6 +195,10 @@ def choose_revision(label, source, upstream, requested, refs):
             if not match or match.group(1) not in patterns:
                 continue
             commit = ref(branch_ref)
+            if not has_snapshot_manifest(commit):
+                if is_ancestor(commit, source):
+                    return int(match.group(2)), "", match.group(1)
+                raise ReleaseError(f"{short} has no release manifest and is not an ancestor of the current source")
             info = snapshot_manifest(commit)
             if info["upstream"] == upstream:
                 revisions[int(match.group(2))] = (match.group(1), commit, info)
@@ -230,6 +245,18 @@ def prepare_snapshot(worktree, branch, source, upstream, revision, commit):
             run("git", "worktree", "add", str(worktree), branch)
         else:
             run("git", "worktree", "add", "-b", branch, str(worktree), commit or source)
+    elif not commit:
+        if (
+            git("rev-parse", "--show-toplevel", cwd=worktree) != str(worktree)
+            or git("branch", "--show-current", cwd=worktree) != branch
+            or not clean(worktree)
+        ):
+            raise ReleaseError(f"inspect the release worktree before retrying: {worktree}")
+        previous = git("rev-parse", "HEAD", cwd=worktree)
+        if previous != source:
+            if not is_ancestor(previous, source):
+                raise ReleaseError(f"release worktree is not an ancestor of the current source: {worktree}")
+            run("git", "merge", "--ff-only", source, cwd=worktree)
     if (
         git("rev-parse", "--show-toplevel", cwd=worktree) != str(worktree)
         or git("branch", "--show-current", cwd=worktree) != branch
