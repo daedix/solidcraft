@@ -7,12 +7,12 @@ use wasmtime::component::{Component, HasSelf, Linker};
 use wasmtime::{Engine, Store};
 
 mod bindings {
-    wasmtime::component::bindgen!({ path: "../craft-plugin/wit-0.1", world: "command-plugin" });
+    wasmtime::component::bindgen!({ path: "package-wit/wit-0.1", world: "command-plugin" });
 }
 include!(concat!(env!("OUT_DIR"), "/dialog_0_1.rs"));
 mod importer_bindings {
     wasmtime::component::bindgen!({
-        path: "../craft-plugin/wit-0.1",
+        path: "package-wit/wit-0.1",
         world: "importer-plugin",
         with: {
             "craft:plugin/types": super::bindings::craft::plugin::types,
