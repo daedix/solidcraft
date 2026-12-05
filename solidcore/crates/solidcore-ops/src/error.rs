@@ -834,6 +834,29 @@ pub enum OffsetRefusal {
         /// Where the feature's underside, the open face and the tangent face meet.
         at: [f64; 3],
     },
+    /// A closed inset shell at a wall of exactly half a dome's radius (a sphere's cap standing
+    /// on a plane): the dome's inset ball, kept as a void of its own above that wall
+    /// (solidcraft#22788), touches the main cavity at one point, `at`, so the two voids would
+    /// meet there and the body would be no manifold solid. `face` is the dome's index in the
+    /// body's record, where known.
+    VoidsTouch {
+        /// The dome's face.
+        face: Option<usize>,
+        /// Where the two voids would touch.
+        at: [f64; 3],
+    },
+    /// The offset of a face loses its surface's periodic seam, and the seam meets the face's
+    /// boundary at `ends` ends on `rims` rims: the boundary is rebuilt only where the seam
+    /// meets one closed rim at two ends (solidcraft#22792). `face` is the face's index in the
+    /// body's record, where known.
+    SeamIncidence {
+        /// The face whose offset loses its seam.
+        face: Option<usize>,
+        /// The boundary ends the seam meets.
+        ends: usize,
+        /// The rims those ends lie on.
+        rims: usize,
+    },
     /// The offset moves a vertex onto or past its edge's other end, so the edge closes to
     /// nothing: as where a wall is as thick as the part is there.
     EdgeVanishes,
@@ -960,11 +983,50 @@ impl std::fmt::Display for OffsetRefusal {
             ),
             OffsetRefusal::FeatureOverhangsOpening { at: [x, y, z] } => write!(
                 f,
-                "a feature standing on the open face overhangs a round tangent to it (at ({}, {},                  {})): this shell takes the hollow up to the open face under the feature, so the                  feature would be held only along the curve where its underside meets the round,                  and that is not built",
+                "a feature standing on the open face overhangs a round tangent to it (at ({}, {}, \
+                 {})): this shell takes the hollow up to the open face under the feature, so the \
+                 feature would be held only along the curve where its underside meets the round, \
+                 and that is not built",
                 down_to_4_places(*x),
                 down_to_4_places(*y),
                 down_to_4_places(*z)
             ),
+            OffsetRefusal::VoidsTouch { face, at: [x, y, z] } => {
+                match face {
+                    Some(i) => write!(f, "the wall is exactly half the radius of the dome of face {i}")?,
+                    None => write!(f, "the wall is exactly half the radius of a dome")?,
+                }
+                write!(
+                    f,
+                    ": its inset ball, kept as a void of its own above that wall, would touch the \
+                     main cavity at one point ({}, {}, {}), where the two voids meet and the body \
+                     is no manifold solid, so it is not built",
+                    down_to_4_places(*x),
+                    down_to_4_places(*y),
+                    down_to_4_places(*z)
+                )
+            }
+            OffsetRefusal::SeamIncidence { face, ends, rims } => {
+                let plural = |n: usize, one: &'static str, many: &'static str| {
+                    if n == 1 {
+                        one
+                    } else {
+                        many
+                    }
+                };
+                match face {
+                    Some(i) => write!(f, "the offset of face {i}")?,
+                    None => write!(f, "a face's offset")?,
+                }
+                write!(
+                    f,
+                    " loses its surface's seam, which meets the face's boundary at {ends} {} on \
+                     {rims} {}: the boundary is rebuilt only where the seam meets one closed rim \
+                     at two ends",
+                    plural(*ends, "end", "ends"),
+                    plural(*rims, "rim", "rims")
+                )
+            }
             OffsetRefusal::EdgeVanishes => write!(
                 f,
                 "an edge of its offset closes to nothing: a vertex moves onto or past the edge's other end"
