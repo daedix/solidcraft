@@ -36,7 +36,10 @@ aliases to preserve Rust import names. The generated kernel manifest omits the e
 `backend-occt` feature and its native dependency. The upstream build configuration stays
 in the tooling branch for future merges.
 The generated `crates-release.json` records the upstream commit, tooling commit, revision
-and exact package names and versions in publishing order. Versions contain the original
+and exact package names and versions in publishing order. The scripts choose the revision
+automatically: a changed upstream commit starts at revision 1, while another successful
+release of the same upstream commit increments the previous revision. An interrupted
+release resumes its existing revision when its source snapshot is unchanged. Versions contain the original
 crate version, the private revision and a prefix of the upstream commit, for example
 `0.54.0-qubit.1.g082858b82cfd`.
 
@@ -46,8 +49,9 @@ When an update hits a merge conflict, resolve and commit it, or abort the merge 
 running the update again. When a release fails, run the publisher again from the same
 `publish-crates` commit to resume that snapshot. Keep the generated worktree and report
 the failing package if the retry stops again. The publisher skips a version only when its
-registry checksum matches the local archive. For a corrected snapshot at the same
-upstream commit, use a new `--revision <N>`. Keep released versions immutable.
+registry checksum matches the local archive. If a partially published snapshot needs
+correction, commit the fix and run the publisher again; it will allocate the next revision.
+Keep released versions immutable.
 
 After the registry consumer check succeeds, the script publishes the snapshot branch
 and its fixed `crates/<upstream>-r<N>` tag. It also moves `crates/latest-published` to that

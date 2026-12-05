@@ -150,32 +150,74 @@ def release_names(label, revision):
     return (f"release/crates-{label}-r{revision}", f"refs/tags/crates/{label}-r{revision}")
 
 
-def choose_revision(label, source, requested, refs):
-    for revision in [requested] if requested else range(1, 10000):
-        branch, fixed = release_names(label, revision)
-        branch_ref = "refs/heads/" + branch
+def choose_revision(label, source, upstream, requested, refs):
+    """Resume a matching incomplete snapshot or allocate the next upstream revision."""
+    if requested:
+        candidates = [requested]
+    else:
+        revisions = {}
+        patterns = sorted({label, upstream[:12]})
+        for candidate_label in patterns:
+            prefix = f"release/crates-{candidate_label}-r"
+            for branch_ref, remote in refs.items():
+                match = re.fullmatch(re.escape(prefix) + r"(\d+)", branch_ref.removeprefix("refs/heads/"))
+                if not match:
+                    continue
+                revision = int(match.group(1))
+                local = ref(branch_ref)
+                if remote and not local:
+                    run("git", "fetch", "--no-tags", "origin", branch_ref)
+                    local = ref(branch_ref)
+                if local and remote and local != remote:
+                    raise ReleaseError(f"{branch_ref} differs between the local repository and origin")
+                commit = local or remote
+                if not commit:
+                    continue
+                info = snapshot_manifest(commit)
+                if info["upstream"] == upstream:
+                    revisions[revision] = (candidate_label, commit, info)
+
+        # Include local snapshots, which matter for --prepare-only and interrupted runs.
+        for branch_ref in git("for-each-ref", "--format=%(refname)", "refs/heads/release/").splitlines():
+            short = branch_ref.removeprefix("refs/heads/")
+            match = re.fullmatch(r"release/crates-(.+)-r(\d+)", short)
+            if not match or match.group(1) not in patterns:
+                continue
+            commit = ref(branch_ref)
+            info = snapshot_manifest(commit)
+            if info["upstream"] == upstream:
+                revisions[int(match.group(2))] = (match.group(1), commit, info)
+
+        # A generated snapshot that has not reached its immutable release tag can be resumed
+        # only from the same tooling source. Otherwise its partially uploaded crate versions
+        # must remain immutable and a new revision is required.
+        for revision in sorted(revisions, reverse=True):
+            candidate_label, commit, info = revisions[revision]
+            _, fixed = release_names(candidate_label, revision)
+            if fixed not in refs and not ref(fixed) and info["source"] == source:
+                return revision, commit, candidate_label
+
+        return (max(revisions, default=0) + 1), "", label
+
+    revision = candidates[0]
+    branch, fixed = release_names(label, revision)
+    branch_ref = "refs/heads/" + branch
+    local = ref(branch_ref)
+    remote = refs.get(branch_ref)
+    if remote and not local:
+        run("git", "fetch", "--no-tags", "origin", branch_ref)
         local = ref(branch_ref)
-        remote = refs.get(branch_ref)
-        if remote and not local:
-            run("git", "fetch", "--no-tags", "origin", branch_ref)
-        if local and remote and local != remote:
-            raise ReleaseError(f"{branch} differs between the local repository and origin")
-        commit = local or remote
-        if not commit:
-            if fixed in refs:
-                raise ReleaseError(f"{fixed} exists but {branch} is missing")
-            return revision, ""
-        if commit == source:
-            return revision, commit
+    if local and remote and local != remote:
+        raise ReleaseError(f"{branch} differs between the local repository and origin")
+    commit = local or remote
+    if commit:
         info = snapshot_manifest(commit)
-        if info["source"] == source:
-            return revision, commit
-        if requested or (fixed not in refs and ref(fixed) != commit):
-            raise ReleaseError(
-                f"{branch} belongs to source {info['source']}. "
-                "Finish that release from its original tool commit or choose an unused --revision."
-            )
-    raise ReleaseError("no unused release revision")
+        if info["source"] == source and info["upstream"] == upstream:
+            return revision, commit, label
+        raise ReleaseError(f"{branch} already belongs to a different release source")
+    if fixed in refs or ref(fixed):
+        raise ReleaseError(f"{fixed} exists but {branch} is missing")
+    return revision, "", label
 
 
 def run_release(cwd, *args):
@@ -244,13 +286,13 @@ def publish(prepare_only, requested, state):
     ):
         label = hash_label
 
-    revision, commit = choose_revision(label, source, requested, refs)
+    revision, commit, label = choose_revision(label, source, upstream, requested, refs)
     branch, fixed = release_names(label, revision)
     branch_ref = "refs/heads/" + branch
     if fixed in refs:
         if not commit or refs[fixed] != commit or refs.get(branch_ref) != commit:
             raise ReleaseError(f"origin already uses {fixed} for another snapshot")
-        print(f"{fixed} already published at {commit}", flush=True)
+        print(f"Release revision: {revision} ({fixed}) already published at {commit}", flush=True)
         return
 
     worktree = state / branch.removeprefix("release/")
@@ -283,13 +325,14 @@ def publish(prepare_only, requested, state):
     )
     run("git", "update-ref", fixed, commit)
     run("git", "update-ref", CURRENT, commit)
+    print(f"Release revision: {revision} ({fixed}) published successfully", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("publish", "update"))
     parser.add_argument("--prepare-only", action="store_true", help="skip pushes and uploads")
-    parser.add_argument("--revision", type=int, help="select a private release revision")
+    parser.add_argument("--revision", type=int, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.revision is not None and args.revision < 1:
         parser.error("--revision must be positive")
