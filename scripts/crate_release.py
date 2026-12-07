@@ -24,7 +24,10 @@ ROOTS = {
     "solidcraft-window-gpu",
 }
 PATCH_ROOTS = {"eframe"}
+WINIT_ADAPTERS = {"accesskit_winit", "glutin-winit"}
 RENAMES = {
+    "accesskit_winit": "solidcraft-accesskit-winit",
+    "glutin-winit": "solidcraft-glutin-winit",
     "solidcore": "solidcore-core",
     "cad-values": "solidcore-cad-values",
     "craft-plugin": "solidcraft-plugin",
@@ -67,6 +70,12 @@ class Workspace:
             if "path" not in options:
                 raise ValueError(f"Add a release policy for the crates.io patch {alias}")
             self.patch_paths[name] = (root / options["path"] / "Cargo.toml").resolve()
+        # Registry packages must use the same winit type as the patched egui family.
+        # The source workspace's global patch handles this before packaging.
+        self.patch_paths.update({
+            name: root / "vendor/qubit-winit-adapters" / name / "Cargo.toml"
+            for name in WINIT_ADAPTERS
+        })
         self.package_paths = {}
         for path, document in self.documents.items():
             package = document.get("package")
@@ -248,8 +257,9 @@ class Workspace:
         elif path.is_relative_to(self.root / "solidcore"):
             directory = self.root / "solidcore"
             names = ("LICENSE", "NOTICE")
-        elif path.is_relative_to(self.root / "vendor/winit"):
-            return  # Winit already includes its own license.
+        elif any(path.is_relative_to(self.root / "vendor" / directory)
+                 for directory in ("winit", "qubit-winit-adapters")):
+            return  # These packages already include their upstream licenses.
         else:
             directory = self.root
             names = ("LICENSE-APACHE", "LICENSE-MIT", "NOTICE")

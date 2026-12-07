@@ -148,7 +148,7 @@ def write_consumer(directory, packages):
         if name == "solidcraft-eframe":
             clause += (
                 ', default-features = false, features = ["persistence", "default_fonts", '
-                '"wgpu", "accesskit", "wayland", "x11", "links", "clipboard"]'
+                '"wgpu", "accesskit", "wayland", "x11", "links", "clipboard", "glow"]'
             )
         if name == "solidcraft-space-mouse":
             clause += ', features = ["serde"]'
