@@ -1,10 +1,10 @@
 [package]
 name = "solidcraft-bookmarks"
 description = "SolidCraft: security-scoped bookmarks for the Mac App Store build; does nothing elsewhere"
-version.workspace = true
+version = "0.55.0-qubit.3.gf5199a889d44"
 edition.workspace = true
 license.workspace = true
-publish = false
+publish = ["qubit"]
 
 [features]
 # The Mac App Store build (issue #26091): real bookmarks on macOS. Without it, or on any other

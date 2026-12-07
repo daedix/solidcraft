@@ -1,9 +1,10 @@
 [package]
-name = "craft-plugin-wasm"
+name = "solidcraft-plugin-wasm"
 description = "App-independent WebAssembly component runtime for Craft plugins"
-version.workspace = true
+version = "0.55.0-qubit.3.gf5199a889d44"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -14,7 +15,7 @@ workspace = true
 test-support = ["craft-plugin/test-support"]
 
 [dependencies]
-craft-plugin = { path = "../craft-plugin" }
+craft-plugin = {path = "../craft-plugin", package = "solidcraft-plugin", version = "=0.55.0-qubit.3.gf5199a889d44", registry = "qubit"}
 serde_json = { workspace = true }
 
 [target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dependencies]
@@ -23,7 +24,10 @@ log = { workspace = true }
 wasmtime = { version = "48.0.8", default-features = false, features = ["call-hook", "component-model", "cranelift", "runtime", "cache", "parallel-compilation", "reexport-wasmparser", "std", "winch"] }
 
 [dev-dependencies]
-craft-plugin = { path = "../craft-plugin", features = ["test-support"] }
+craft-plugin = {path = "../craft-plugin", features = ["test-support"], package = "solidcraft-plugin"}
 
 [target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dev-dependencies]
 wat = "1"
+
+[lib]
+name = "craft_plugin_wasm"

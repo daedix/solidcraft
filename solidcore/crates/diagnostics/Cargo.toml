@@ -11,9 +11,9 @@ name = "solidcore-diag"
 path = "src/main.rs"
 
 [dependencies]
-solidcore = { path = "../solidcore" }
-solidcore-convert = { path = "../solidcore-convert" }
-solidcore-tess = { path = "../solidcore-tess" }
+solidcore = {path = "../solidcore", package = "solidcore-core", version = "=1.0.1-qubit.3.gf5199a889d44", registry = "qubit"}
+solidcore-convert = {path = "../solidcore-convert", package = "solidcore-convert", version = "=0.1.0-qubit.3.gf5199a889d44", registry = "qubit"}
+solidcore-tess = {path = "../solidcore-tess", package = "solidcore-tess", version = "=0.1.0-qubit.3.gf5199a889d44", registry = "qubit"}
 # The PNG's zlib stream.
 miniz_oxide = "0.9"
 serde_json = "1"

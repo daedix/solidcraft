@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-icon-svg"
 description = "Toolkit-free parsing of palette-role icon SVGs for rendering and plugin validation"
-version.workspace = true
+version = "0.55.0-qubit.3.gf5199a889d44"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

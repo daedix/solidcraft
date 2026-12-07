@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-space-mouse"
 description = "SolidCraft 3D mouse input: HID report descriptors and reports, independent of the device API and the UI"
-version.workspace = true
+version = "0.55.0-qubit.3.gf5199a889d44"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

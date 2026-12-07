@@ -1,11 +1,12 @@
 [package]
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
-include = ["**"]
+include = ["**", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
 name = "solidcraft-io"
 description = "SolidCraft file formats: designs (JSON), STL, OBJ, STEP, IGES, 3MF and glTF, and FreeCAD/Rhino import"
-version.workspace = true
+version = "0.55.0-qubit.3.gf5199a889d44"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -87,7 +88,7 @@ sysinfo = { workspace = true }
 trash = "5.2.9"
 
 [dev-dependencies]
-solidcraft-sketch = { workspace = true }
-solidcraft-testkit = { workspace = true }
+solidcraft-sketch = {path = "../sketch", features = [], package = "solidcraft-sketch"}
+solidcraft-testkit = {path = "../testkit", features = []}
 # Provenance tests sign with a software OpenPGP key, so they need no GnuPG or smartcard.
 rand = "0.8"

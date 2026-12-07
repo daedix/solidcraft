@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-control"
 description = "The control channel any app may share: token files, the loopback server, and its requests; no UI toolkit"
-version.workspace = true
+version = "0.55.0-qubit.3.gf5199a889d44"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

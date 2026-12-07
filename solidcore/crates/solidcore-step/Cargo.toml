@@ -3,12 +3,12 @@ name = "solidcore-step"
 description = "STEP (ISO 10303) import and export: Part 42 geometry and topology read from the Part 21 exchange structure into B-rep records, and written back"
 edition = "2024"
 license.workspace = true
-version.workspace = true
-publish = false
+publish = ["qubit"]
 
 # solidcore's hard rules (no unsafe, no unwrap/expect/panic, no unchecked indexing), with the
 # style lints the reader was written under in SolidCraft: the workspace's pedantic set is not on
 # yet, and `!(x > tol)` stays the NaN-refusing idiom.
+version = "0.1.0-qubit.3.gf5199a889d44"
 [lints.rust]
 unsafe_code = "forbid"
 
@@ -25,7 +25,7 @@ type_complexity = "allow"
 neg_cmp_op_on_partial_ord = "allow"
 
 [dependencies]
-solidcore = { path = "../solidcore" }
-solidcore-convert = { path = "../solidcore-convert" }
-solidcore-ops = { path = "../solidcore-ops" }
-solidcore-record = { path = "../solidcore-record" }
+solidcore = {path = "../solidcore", package = "solidcore-core", version = "=1.0.1-qubit.3.gf5199a889d44", registry = "qubit"}
+solidcore-convert = {path = "../solidcore-convert", package = "solidcore-convert", version = "=0.1.0-qubit.3.gf5199a889d44", registry = "qubit"}
+solidcore-ops = {path = "../solidcore-ops", package = "solidcore-ops", version = "=0.1.0-qubit.3.gf5199a889d44", registry = "qubit"}
+solidcore-record = {path = "../solidcore-record", package = "solidcore-record", version = "=0.1.0-qubit.3.gf5199a889d44", registry = "qubit"}

@@ -4,8 +4,9 @@ description = "The solidcore kernel's code; the solidcore crate re-exports it"
 edition.workspace = true
 license.workspace = true
 # Tracks the upstream SMLib release it is ported from and matched against (usd-brep v1.0.1).
-version = "1.0.1"
+version = "1.0.1-qubit.3.gf5199a889d44"
 rust-version.workspace = true
+publish = ["qubit"]
 
 
 [features]

@@ -4,17 +4,18 @@ description = "solidcore's sweep layer: sweeps, lofts, skins, screw sweeps and p
 edition.workspace = true
 license.workspace = true
 # The kernel's crates are released together under one version.
-version = "1.0.1"
+version = "1.0.1-qubit.3.gf5199a889d44"
 rust-version.workspace = true
+publish = ["qubit"]
 
 [features]
 profile = ["solidcore-kernel/profile"]
 
 [dependencies]
-solidcore-kernel = { version = "1.0.1", path = "../solidcore-kernel" }
+solidcore-kernel = {version = "=1.0.1-qubit.3.gf5199a889d44", path = "../solidcore-kernel", package = "solidcore-kernel", registry = "qubit"}
 
 [dev-dependencies]
-solidcore-kernel = { version = "1.0.1", path = "../solidcore-kernel", features = ["test-support"] }
+solidcore-kernel = {path = "../solidcore-kernel", features = ["test-support"], package = "solidcore-kernel"}
 
 [lints]
 workspace = true

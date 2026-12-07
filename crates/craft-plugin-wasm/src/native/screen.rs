@@ -16,7 +16,7 @@ use wasmtime::component::{HasSelf, Linker};
 use wasmtime::{Store, StoreLimits, UpdateDeadline};
 
 mod bindings {
-    wasmtime::component::bindgen!({ path: "../craft-plugin/wit", world: "screen-plugin" });
+    wasmtime::component::bindgen!({ path: "package-wit/wit", world: "screen-plugin" });
 }
 use bindings::craft::plugin::{log, source, types};
 use bindings::exports::craft::plugin::screen_provider as provider;

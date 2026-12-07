@@ -4,19 +4,20 @@ description = "solidcore's offset layer: offsetting, shelling, thickening and th
 edition.workspace = true
 license.workspace = true
 # The kernel's crates are released together under one version.
-version = "1.0.1"
+version = "1.0.1-qubit.3.gf5199a889d44"
 rust-version.workspace = true
+publish = ["qubit"]
 
 [features]
 profile = ["solidcore-kernel/profile", "solidcore-sweep/profile", "solidcore-blend/profile"]
 
 [dependencies]
-solidcore-kernel = { version = "1.0.1", path = "../solidcore-kernel" }
-solidcore-sweep = { version = "1.0.1", path = "../solidcore-sweep" }
-solidcore-blend = { version = "1.0.1", path = "../solidcore-blend" }
+solidcore-kernel = {version = "=1.0.1-qubit.3.gf5199a889d44", path = "../solidcore-kernel", package = "solidcore-kernel", registry = "qubit"}
+solidcore-sweep = {version = "=1.0.1-qubit.3.gf5199a889d44", path = "../solidcore-sweep", package = "solidcore-sweep", registry = "qubit"}
+solidcore-blend = {version = "=1.0.1-qubit.3.gf5199a889d44", path = "../solidcore-blend", package = "solidcore-blend", registry = "qubit"}
 
 [dev-dependencies]
-solidcore-kernel = { version = "1.0.1", path = "../solidcore-kernel", features = ["test-support"] }
+solidcore-kernel = {path = "../solidcore-kernel", features = ["test-support"], package = "solidcore-kernel"}
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [lints]

@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-views"
 description = "The views of a design as plain data: the kinds of view, the set a design keeps open with its closed stack, and the saved form; no UI toolkit, so commands, strips and windows read one model"
-version.workspace = true
+version = "0.55.0-qubit.3.gf5199a889d44"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
