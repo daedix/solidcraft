@@ -16,6 +16,8 @@ CONSUMER_ROOTS = {
     "solidcraft-control", "solidcraft-egui", "solidcraft-engine", "solidcraft-gpu",
     "solidcraft-io", "solidcraft-kernel", "solidcraft-mcp", "solidcraft-viewport", "solidcraft-viewport-egui",
     "solidcraft-viewport-gpu",
+    "solidcraft-control-egui", "solidcraft-eframe", "solidcraft-space-mouse",
+    "solidcraft-theme", "solidcraft-ui-registry", "solidcraft-ui-text-macros", "solidcraft-window-gpu",
 }
 
 
@@ -143,6 +145,13 @@ def write_consumer(directory, packages):
         clause = f'package = "{name}", version = "={package["version"]}", registry = "{REGISTRY}"'
         if name == "solidcraft-engine":
             clause += ', features = ["bundled-render-library", "profile", "raytrace-cpu"]'
+        if name == "solidcraft-eframe":
+            clause += (
+                ', default-features = false, features = ["persistence", "default_fonts", '
+                '"wgpu", "accesskit", "wayland", "x11", "links", "clipboard"]'
+            )
+        if name == "solidcraft-space-mouse":
+            clause += ', features = ["serde"]'
         alias = "egui" if name == "solidcraft-egui" else name
         dependencies.append(f"{alias} = {{ {clause} }}")
     header = (

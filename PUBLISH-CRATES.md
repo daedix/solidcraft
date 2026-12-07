@@ -69,6 +69,10 @@ git switch --detach crates/latest-published
 Read `crates-release.json` at that commit for the dependency declarations to use in a
 consumer. For example, a consumer that calls both the viewport and egui must select the
 matching `solidcraft-viewport-egui` and `solidcraft-egui` packages from the same release.
+Use the matching `solidcraft-eframe` and its patched egui/winit dependencies for desktop
+and Web hosts that use the SolidCraft patches. When invoking `solidcraft-ui-text-macros`,
+keep the consumer's English catalog at `assets/locales/en.json` in the invoking crate or
+its workspace, with the optional shared and pending catalogs in their usual paths.
 In the consumer manifest, set `registry = "qubit"` and use Cargo's `package` field when the
 local dependency name differs from the published name.
 

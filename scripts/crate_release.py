@@ -19,8 +19,11 @@ MANIFEST = "crates-release.json"
 ROOTS = {
     "solidcraft-engine", "solidcraft-io", "solidcraft-mcp", "solidcraft-control",
     "solidcraft-viewport", "solidcraft-viewport-gpu", "solidcraft-viewport-egui",
-    "solidcraft-gpu",
+    "solidcraft-gpu", "solidcraft-control-egui", "solidcraft-space-mouse",
+    "solidcraft-theme", "solidcraft-ui-registry", "solidcraft-ui-text-macros",
+    "solidcraft-window-gpu",
 }
+PATCH_ROOTS = {"eframe"}
 RENAMES = {
     "solidcore": "solidcore-core",
     "cad-values": "solidcore-cad-values",
@@ -146,6 +149,7 @@ class Workspace:
 
     def release_plan(self, revision, upstream):
         roots = {self.package_paths[name] for name in ROOTS}
+        roots.update(self.patch_paths[name] for name in PATCH_ROOTS)
         graph = {}
         pending = sorted(roots)
         while pending:
