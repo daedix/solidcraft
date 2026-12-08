@@ -9,13 +9,24 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tempfile
 
 
 CURRENT = "refs/tags/crates/latest-published"
 TOOL_BRANCH = "publish-crates"
-UPSTREAM_MAIN = "refs/remotes/upstream/main"
 UPSTREAM_TAGS = "refs/crate-release/upstream-tags"
 MANIFEST = "crates-release.json"
+RELEASES = "repos/tangency-labs/solidcraft/releases"
+STABLE_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+TOOL_PATHS = (
+    "PUBLISH-CRATES.md",
+    "scripts/crate_release.py",
+    "scripts/crate_release_git.py",
+    "scripts/crate_release_registry.py",
+    "scripts/publish-crates.sh",
+    "scripts/update-and-publish-crates.sh",
+    "vendor/qubit-winit-adapters",
+)
 
 
 class ReleaseError(Exception):
@@ -83,32 +94,77 @@ def push(*args):
     run("git", "push", "--no-follow-tags", *args)
 
 
-def update(prepare_only):
-    check_remotes()
-    run(
-        "git", "fetch", "--no-tags", "--prune", "upstream",
-        f"refs/heads/main:{UPSTREAM_MAIN}",
-        f"+refs/tags/*:{UPSTREAM_TAGS}/*",
-    )
-    run("git", "fetch", "--no-tags", "--prune", "origin")
-    upstream = git("rev-parse", UPSTREAM_MAIN)
-    remote_main = ref("refs/remotes/origin/main")
-    if remote_main and not is_ancestor(remote_main, upstream):
-        raise ReleaseError("origin/main has commits outside upstream/main; reconcile it first")
-
-    if not is_ancestor("refs/heads/main", upstream):
-        raise ReleaseError("local main has commits outside upstream/main; reconcile it first")
-    run("git", "switch", "main")
-    run("git", "merge", "--ff-only", upstream)
-    if not prepare_only:
-        push("origin", "refs/heads/main:refs/heads/main")
-    run("git", "switch", TOOL_BRANCH)
-    remote_tool = ref("refs/remotes/origin/publish-crates")
-    if remote_tool and not is_ancestor(remote_tool, "HEAD"):
+def update_tooling():
+    remote_tool = f"refs/remotes/origin/{TOOL_BRANCH}"
+    run("git", "fetch", "--no-tags", "origin", f"refs/heads/{TOOL_BRANCH}:{remote_tool}")
+    if not is_ancestor(remote_tool, "HEAD"):
         run("git", "merge", "--ff-only", remote_tool)
-    run("git", "merge", "--no-edit", upstream)
-    if not prepare_only:
-        push("origin", f"refs/heads/{TOOL_BRANCH}:refs/heads/{TOOL_BRANCH}")
+
+
+def stable_release(requested):
+    command = ("gh", "api", "--hostname", "github.com")
+    if requested:
+        releases = [json.loads(subprocess.check_output((*command, f"{RELEASES}/tags/{requested}")))]
+    else:
+        pages = json.loads(subprocess.check_output(
+            (*command, "--paginate", "--slurp", f"{RELEASES}?per_page=100")
+        ))
+        releases = [release for page in pages for release in page]
+    candidates = []
+    for release in releases:
+        tag = release.get("tag_name", "")
+        match = STABLE_TAG.fullmatch(tag)
+        if (
+            match and release.get("draft") is False and release.get("prerelease") is False
+            and release.get("published_at") and (requested is None or tag == requested)
+        ):
+            candidates.append((tuple(map(int, match.groups())), tag))
+    candidates.sort(reverse=True)
+    if not candidates or (len(candidates) > 1 and candidates[0] == candidates[1]):
+        choices = ", ".join(dict.fromkeys(tag for _, tag in candidates)) or "none"
+        raise ReleaseError(
+            f"could not identify a unique stable release (candidates: {choices}); "
+            "select an official stable release with --tag vX.Y.Z"
+        )
+    tag = candidates[0][1]
+    tag_ref = f"{UPSTREAM_TAGS}/{tag}"
+    try:
+        run("git", "fetch", "--no-tags", "--refmap=", "upstream", f"+refs/tags/{tag}:{tag_ref}")
+        upstream = git("rev-parse", "--verify", f"{tag_ref}^{{commit}}")
+    except subprocess.CalledProcessError as error:
+        raise ReleaseError(
+            f"could not verify the upstream tag {tag}; retry synchronization or choose "
+            "another official stable release with --tag vX.Y.Z"
+        ) from error
+    print(f"Selected upstream release {tag} at {upstream}", flush=True)
+    return tag, upstream
+
+
+def release_source(tag, upstream, tooling):
+    """Build a reproducible source commit from the tag and fork-owned tooling files."""
+    with tempfile.TemporaryDirectory(prefix="solidcraft-release-index-") as directory:
+        env = {**os.environ, "GIT_INDEX_FILE": str(Path(directory) / "index")}
+        subprocess.run(("git", "read-tree", upstream), env=env, check=True)
+        for path in TOOL_PATHS:
+            if git("ls-tree", upstream, "--", path):
+                raise ReleaseError(f"upstream {tag} now owns {path}; reconcile the tooling overlay")
+            if not git("ls-tree", tooling, "--", path):
+                raise ReleaseError(f"release tooling is missing {path}")
+        entries = subprocess.check_output(("git", "ls-tree", "-rz", tooling, "--", *TOOL_PATHS))
+        subprocess.run(("git", "update-index", "-z", "--index-info"), input=entries, env=env, check=True)
+        tree = subprocess.check_output(("git", "write-tree"), text=True, env=env).strip()
+
+    name, email, date = git("show", "-s", "--format=%an%x00%ae%x00%aI", tooling).split("\0")
+    env = dict(os.environ)
+    for role in ("AUTHOR", "COMMITTER"):
+        env.update({
+            f"GIT_{role}_NAME": name, f"GIT_{role}_EMAIL": email, f"GIT_{role}_DATE": date,
+        })
+    return subprocess.check_output(
+        ("git", "-c", "commit.gpgsign=false", "commit-tree", tree, "-p", upstream,
+         "-m", f"Prepare source for SolidCraft {tag} with tooling {tooling}"),
+        text=True, env=env,
+    ).strip()
 
 
 def is_ancestor(parent, commit):
@@ -118,18 +174,6 @@ def is_ancestor(parent, commit):
     if result.returncode not in (0, 1):
         result.check_returncode()
     return result.returncode == 0
-
-
-def upstream_label(upstream):
-    tags = git(
-        "for-each-ref", "--sort=-version:refname", f"--points-at={upstream}",
-        "--format=%(refname)", UPSTREAM_TAGS + "/",
-    ).splitlines()
-    for tag in tags:
-        label = tag.removeprefix(UPSTREAM_TAGS + "/")
-        if re.fullmatch(r"v?\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?", label):
-            return label
-    return upstream[:12]
 
 
 def remote_refs(*patterns):
@@ -239,7 +283,7 @@ def run_release(cwd, *args):
     run(sys.executable, "-B", "scripts/crate_release.py", *args, cwd=cwd)
 
 
-def prepare_snapshot(worktree, branch, source, upstream, revision, commit):
+def prepare_snapshot(worktree, branch, source, upstream, tag, tooling, revision, commit):
     if not worktree.exists():
         if ref("refs/heads/" + branch):
             run("git", "worktree", "add", str(worktree), branch)
@@ -268,7 +312,7 @@ def prepare_snapshot(worktree, branch, source, upstream, revision, commit):
     if not commit or commit == source:
         run_release(
             worktree, "generate", "--upstream", upstream,
-            "--revision", str(revision), "--source", source,
+            "--revision", str(revision), "--source", source, "--tag", tag, "--tooling", tooling,
         )
         run("git", "add", "-A", cwd=worktree)
         run("git", "commit", "-m", f"Prepare qubit crate release {branch}", cwd=worktree)
@@ -276,43 +320,35 @@ def prepare_snapshot(worktree, branch, source, upstream, revision, commit):
 
     info = snapshot_manifest(commit)
     if any(
-        info[key] != expected
-        for key, expected in (("source", source), ("upstream", upstream), ("revision", revision))
+        info.get(key) != expected
+        for key, expected in (
+            ("source", source), ("upstream", upstream), ("upstream_tag", tag),
+            ("tooling", tooling), ("revision", revision),
+        )
     ) or git("rev-parse", f"{commit}^") != source:
         raise ReleaseError(f"release provenance does not match {branch}")
     print(f"Release snapshot {commit} at {worktree}", flush=True)
     return commit
 
 
-def publish(prepare_only, requested, state):
-    upstream = git("rev-parse", "--verify", UPSTREAM_MAIN)
-    source = git("rev-parse", "HEAD")
-    if upstream != ref("refs/heads/main") or not is_ancestor(upstream, source):
-        raise ReleaseError("run scripts/update-and-publish-crates.sh to synchronize main first")
-
-    label = upstream_label(upstream)
-    hash_label = upstream[:12]
-    hash_branches = f"refs/heads/release/crates-{hash_label}-r*"
+def publish(prepare_only, requested, requested_tag, state):
+    check_remotes()
+    label, upstream = stable_release(requested_tag)
+    tooling = git("rev-parse", "HEAD")
+    source = release_source(label, upstream, tooling)
     refs = {}
     if not prepare_only:
-        check_remotes()
         refs = remote_refs(
             CURRENT, f"refs/heads/{TOOL_BRANCH}",
-            *(pattern for candidate in sorted({label, hash_label}) for pattern in (
+            *(pattern for candidate in (label, upstream[:12]) for pattern in (
                 f"refs/tags/crates/{candidate}-r*",
                 f"refs/heads/release/crates-{candidate}-r*",
             )),
         )
-        if refs.get(f"refs/heads/{TOOL_BRANCH}") != source:
+        if refs.get(f"refs/heads/{TOOL_BRANCH}") != tooling:
             raise ReleaseError("push publish-crates to origin before publishing")
 
-    # A tag added after a hash-based release should not allocate the same revision again.
-    if label != hash_label and (
-        any(name.startswith(hash_branches[:-1]) for name in refs)
-        or git("for-each-ref", "--count=1", "--format=%(refname)", hash_branches)
-    ):
-        label = hash_label
-
+    tag = label
     revision, commit, label = choose_revision(label, source, upstream, requested, refs)
     branch, fixed = release_names(label, revision)
     branch_ref = "refs/heads/" + branch
@@ -323,7 +359,7 @@ def publish(prepare_only, requested, state):
         return
 
     worktree = state / branch.removeprefix("release/")
-    commit = prepare_snapshot(worktree, branch, source, upstream, revision, commit)
+    commit = prepare_snapshot(worktree, branch, source, upstream, tag, tooling, revision, commit)
     if prepare_only:
         run_release(worktree, "verify")
         return
@@ -359,8 +395,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("publish", "update"))
     parser.add_argument("--prepare-only", action="store_true", help="skip pushes and uploads")
+    parser.add_argument("--tag", help="publish this official stable tag instead of the latest")
     parser.add_argument("--revision", type=int, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.tag is not None:
+        args.tag = "v" + args.tag.removeprefix("v")
+        if not STABLE_TAG.fullmatch(args.tag):
+            parser.error("--tag must name a stable release (vX.Y.Z)")
     if args.revision is not None and args.revision < 1:
         parser.error("--revision must be positive")
     root = Path(git("rev-parse", "--show-toplevel")).resolve()
@@ -376,11 +417,12 @@ def main():
             raise ReleaseError("another crate release is running in this repository") from error
         check_checkout()
         if args.mode == "update":
-            update(args.prepare_only)
-            # The merge may have replaced the script. Let the new process take the lock.
+            check_remotes()
+            update_tooling()
+            # The fast-forward may have replaced the script. Let the new process take the lock.
             lock.close()
             os.execv("./scripts/publish-crates.sh", ["./scripts/publish-crates.sh", *sys.argv[2:]])
-        publish(args.prepare_only, args.revision, releases)
+        publish(args.prepare_only, args.revision, args.tag, releases)
 
 
 if __name__ == "__main__":
@@ -389,8 +431,7 @@ if __name__ == "__main__":
     except (ReleaseError, OSError, ValueError, subprocess.CalledProcessError) as err:
         print(f"Crate release stopped: {err}", file=sys.stderr)
         print(
-            "Resolve the reported issue, then rerun from publish-crates. "
-            "If a merge stopped, resolve and commit it or run git merge --abort.",
+            "Resolve the reported issue, then rerun from publish-crates.",
             file=sys.stderr,
         )
         sys.exit(1)

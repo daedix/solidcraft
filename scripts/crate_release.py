@@ -156,7 +156,8 @@ class Workspace:
                     if edge:
                         yield edge
 
-    def release_plan(self, revision, upstream):
+    def release_plan(self, revision, upstream, upstream_tag):
+        version = f"{upstream_tag[1:]}-qubit.{revision}.g{upstream[:12]}"
         roots = {self.package_paths[name] for name in ROOTS}
         roots.update(self.patch_paths[name] for name in PATCH_ROOTS)
         graph = {}
@@ -185,13 +186,8 @@ class Workspace:
                     raise ValueError(f"Add a published name for {original} ({path})")
                 if any(entry["name"] == name for entry in result.values()):
                     raise ValueError(f"Duplicate published package name: {name}")
-                version = package["version"]
-                if isinstance(version, Mapping):
-                    version = self.documents[self.workspace(path)]["workspace"]["package"]["version"]
-                if not re.fullmatch(r"\d+\.\d+\.\d+", version):
-                    raise ValueError(f"Set a private version rule for {original} {version}")
                 result[path] = {
-                    "original": original, "name": name, "version": f"{version}-qubit.{revision}.g{upstream[:12]}",
+                    "original": original, "name": name, "version": version,
                     "manifest": str(path.relative_to(self.root)),
                 }
                 del graph[path]
@@ -319,11 +315,15 @@ def bundle_plugin_interfaces(root, plan):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    from crate_release_git import STABLE_TAG
+
     for name in ("plan", "generate"):
         command = commands.add_parser(name)
         command.add_argument("--revision", type=int, required=True)
         command.add_argument("--upstream", required=True)
+        command.add_argument("--tag", required=True)
         command.add_argument("--source", required=name == "generate")
+        command.add_argument("--tooling", required=name == "generate")
     for name in ("verify", "publish"):
         commands.add_parser(name)
     args = parser.parse_args()
@@ -337,10 +337,13 @@ def main():
         parser.error("--revision must be positive")
     if not re.fullmatch(r"[0-9a-f]{40,64}", args.upstream):
         parser.error("--upstream must be a full commit hash")
+    if not STABLE_TAG.fullmatch(args.tag):
+        parser.error("--tag must name a stable release (vX.Y.Z)")
     workspace = Workspace(root)
-    plan = workspace.release_plan(args.revision, args.upstream)
+    plan = workspace.release_plan(args.revision, args.upstream, args.tag)
     manifest = {
-        "source": args.source, "upstream": args.upstream, "revision": args.revision,
+        "source": args.source, "upstream": args.upstream, "upstream_tag": args.tag,
+        "tooling": args.tooling, "revision": args.revision,
         "registry": REGISTRY, "packages": list(plan.values()),
     }
     output = json.dumps(manifest, indent=2) + "\n"

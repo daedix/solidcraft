@@ -1,11 +1,12 @@
 # Publishing SolidCraft crates to qubit
 
-The fork's `main` mirrors the official `upstream/main`. The `publish-crates` branch holds
-the release tools and merges changes from `main`. Each release uses a separate Git worktree
-and records its transformed manifests on a `release/crates-<upstream>-r<N>` branch.
+The `publish-crates` branch holds the fork's release tools. Each release starts from an
+official stable upstream tag and overlays the fork's publishing files. The resulting
+manifests are recorded in a separate worktree on `release/crates-<tag>-r<N>`.
+Synchronizing the fork's `main` mirror is independent of crate publication.
 
 Run the scripts from a clean checkout of `publish-crates` on Linux or macOS. They require
-Bash, Git, the Rust toolchain pinned by SolidCraft, Python 3.12 or newer and
+Bash, Git, GitHub CLI (`gh`), the Rust toolchain pinned by the selected release, Python 3.12 or newer and
 [`tomlkit` 0.13.3](https://pypi.org/project/tomlkit/0.13.3/). Install the Python dependency
 in your normal development environment or in an activated virtual environment.
 
@@ -23,31 +24,31 @@ running the update script. The qubit release uses the SolidCore backend.
 
 | Script | Use |
 | --- | --- |
-| `./scripts/update-and-publish-crates.sh` | Fetch both remotes, fast-forward `main` to `upstream/main`, push it to the fork, merge it into `publish-crates`, push that branch and run the publisher. |
-| `./scripts/publish-crates.sh` | Prepare and publish the already synchronized source. Use this after reviewing a snapshot or when resuming publication. |
+| `./scripts/update-and-publish-crates.sh` | Fast-forward the tooling branch from the fork, then fetch the selected upstream tag and publish. |
+| `./scripts/publish-crates.sh` | Use the current tooling checkout, fetch the selected upstream tag and publish. |
 
-Use `./scripts/publish-crates.sh --prepare-only` to generate and verify a local release
-snapshot before an upload. The update script also accepts `--prepare-only` to fetch and
-merge locally before preparing the snapshot.
+Both scripts default to the highest numeric `vX.Y.Z` tag with a published GitHub Release
+marked stable. If selection or tag verification fails, publication stops. Pass
+`--tag v0.53.0` (or `--tag 0.53.0`) to select a specific official stable release.
+Use `--prepare-only` to generate and verify the release snapshot locally without uploads
+or pushes. For an upload, the tooling checkout must match `origin/publish-crates`.
 
 The publisher derives the package list from the selected library entry points and their
 normal, build and target dependencies, including optional dependencies. It uses package
 aliases to preserve Rust import names. The generated kernel manifest omits the experimental
 `backend-occt` feature and its native dependency. The upstream build configuration stays
 in the tooling branch for future merges.
-The generated `crates-release.json` records the upstream commit, tooling commit, revision
-and exact package names and versions in publishing order. The scripts choose the revision
+The generated `crates-release.json` records the upstream tag, upstream commit, tooling
+commit, source snapshot, revision and exact package names and versions in publishing order. The scripts choose the revision
 automatically: a changed upstream commit starts at revision 1, while another successful
 release of the same upstream commit increments the previous revision. An interrupted
-release resumes its existing revision when its source snapshot is unchanged. Versions contain the original
-crate version, the private revision and a prefix of the upstream commit, for example
-`0.54.0-qubit.1.g082858b82cfd`.
+release resumes its existing revision when its source snapshot is unchanged. All crate versions in a batch share the stable tag's numeric version, private revision
+and upstream commit prefix, for example `0.53.0-qubit.1.g3e72c48cab00` (illustrative hash).
 
 ## Recover or inspect a release
 
-When an update hits a merge conflict, resolve and commit it, or abort the merge before
-running the update again. When a release fails, run the publisher again from the same
-`publish-crates` commit to resume that snapshot. Keep the generated worktree and report
+When a release fails, run the publisher again from the same `publish-crates` commit with
+the same explicit `--tag` to resume that snapshot, even if a newer stable tag has appeared. Keep the generated worktree and report
 the failing package if the retry stops again. The publisher skips a version only when its
 registry checksum matches the local archive. If a partially published snapshot needs
 correction, commit the fix and run the publisher again; it will allocate the next revision.
@@ -55,8 +56,7 @@ Keep released versions immutable.
 
 After the registry consumer check succeeds, the script publishes the snapshot branch
 and its fixed `crates/<upstream>-r<N>` tag. It also moves `crates/latest-published` to that
-commit. The upstream identifier is an official version tag at the upstream commit when
-available, or the commit's short hash.
+commit. New batches use the official stable tag in their branch and tag names.
 
 To inspect the latest successful release from a fresh or existing clone, fetch the
 moving tag explicitly.
@@ -77,5 +77,5 @@ its workspace, with the optional shared and pending catalogs in their usual path
 In the consumer manifest, set `registry = "qubit"` and use Cargo's `package` field when the
 local dependency name differs from the published name.
 
-Make release tooling fixes on `publish-crates`. New snapshots are generated from that
-branch after the next upstream merge.
+Make release tooling fixes on `publish-crates`. The next run combines that tooling
+with the selected upstream tag.
