@@ -1,11 +1,12 @@
 [package]
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
-include = ["**"]
+include = ["**", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
 name = "solidcraft-feature-shaft-spline"
 description = "SolidCraft shaft splines: teeth, hubs and the round-face seat"
-version.workspace = true
+version = "0.58.0-qubit.1.g4fffc659fa86"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

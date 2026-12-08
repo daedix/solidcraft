@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-theme"
 description = "The token contract UI components draw with: SolidCraft's light and dark tokens, colour vision, tab accents and the theme state a host sets"
-version.workspace = true
+version = "0.58.0-qubit.1.g4fffc659fa86"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

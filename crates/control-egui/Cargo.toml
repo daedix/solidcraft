@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-control-egui"
 description = "The window's own control requests any egui app answers alike: ui.screenshot and ui.resize"
-version.workspace = true
+version = "0.58.0-qubit.1.g4fffc659fa86"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

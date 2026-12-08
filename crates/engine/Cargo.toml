@@ -1,13 +1,14 @@
 [package]
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
-include = ["**"]
+include = ["**", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
 name = "solidcraft-engine"
 description = "SolidCraft engine: the session, the command registry (everything is a command), undo/redo and selection"
-version.workspace = true
+version = "0.58.0-qubit.1.g4fffc659fa86"
 edition.workspace = true
 license.workspace = true
 # The integration tests are listed below ([[test]]): most share one binary.
 autotests = false
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -61,6 +62,14 @@ required-features = ["solver-profiling"]
 [[example]]
 name = "sketch_target_bench"
 required-features = ["solver-profiling"]
+
+[[example]]
+name = "render_resource_workflow"
+required-features = ["raytrace-cpu"]
+
+[[example]]
+name = "wood_texture_workflow"
+required-features = ["raytrace-cpu"]
 
 [dependencies]
 # Security-scoped bookmarks of opened files and linked designs (Mac App Store build, #26091);
@@ -123,21 +132,21 @@ web-time = { workspace = true }
 
 [dev-dependencies]
 # Convert Mesh's tests run its Standard method (the `mesh-convert` feature above).
-solidcraft-doc = { workspace = true, features = ["mesh-convert"] }
+solidcraft-doc = {path = "../doc", default-features = false, features = ["mesh-convert"], package = "solidcraft-doc"}
 # The tests' `json!`: the value serde_json::json! gives, compiled to far less code (the tests
 # hold over 60,000 of them; crates/derive/src/json.rs).
-solidcraft-derive = { workspace = true }
+solidcraft-derive = {path = "../derive", features = [], package = "solidcraft-derive"}
 # The engine's own tests may stop a plugin call's time-limit clock.
-craft-plugin = { workspace = true, features = ["test-support"] }
-solidcraft-profile = { workspace = true, features = ["enabled"] }
+craft-plugin = {path = "../craft-plugin", features = ["test-support"], package = "solidcraft-plugin"}
+solidcraft-profile = {path = "../profile", features = ["enabled"], package = "solidcraft-profile"}
 # Export tests simulate portal destinations. Model-cache tests also run without a git commit.
-solidcraft-io = { workspace = true, features = ["cadir", "dxf-legacy-baseline-tests", "test-support", "trust-unknown-source"] }
+solidcraft-io = {path = "../io", default-features = false, features = ["cadir", "dxf-legacy-baseline-tests", "test-support", "trust-unknown-source"], package = "solidcraft-io"}
 # Normal CI exercises profiling assertions without enabling the production feature.
-solidcraft-sketch = { workspace = true, features = ["solver-profiling", "test-font-gate"] }
+solidcraft-sketch = {path = "../sketch", default-features = false, features = ["solver-profiling", "test-font-gate"], package = "solidcraft-sketch"}
 # Sheet metal tests read the joints of a sheet made from surfaces.
-solidcraft-feature-sheet-metal = { workspace = true }
+solidcraft-feature-sheet-metal = {path = "../feature-sheet-metal", default-features = false, features = [], package = "solidcraft-feature-sheet-metal"}
 # Render-job tests that check exact native RAM-ledger totals own their ledger.
-solidcraft-render = { workspace = true, features = ["test-support"] }
+solidcraft-render = {path = "../render", features = ["test-support"], package = "solidcraft-render"}
 # Sheet PDF tests inflate the pages' content to read them back.
 flate2 = { workspace = true }
 # The URDF tests read the written file back with a general XML reader.
@@ -146,14 +155,6 @@ quick-xml = { workspace = true }
 zip = { workspace = true }
 # A temporary folder per test, removed when the test ends, a failure included.
 tempfile = "3.27"
-
-[[example]]
-name = "render_resource_workflow"
-required-features = ["raytrace-cpu"]
-
-[[example]]
-name = "wood_texture_workflow"
-required-features = ["raytrace-cpu"]
 
 [target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dependencies]
 # Component-model sandbox; no WASI, cache deserialization, network or process imports.
@@ -171,7 +172,7 @@ ureq = { version = "3.4", default-features = false, features = ["rustls-no-provi
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
 
 [target.'cfg(any(target_arch = "x86_64", target_arch = "aarch64"))'.dev-dependencies]
-craft-plugin-wasm = { workspace = true, features = ["test-support"] }
+craft-plugin-wasm = {path = "../craft-plugin-wasm", features = ["test-support"], package = "solidcraft-plugin-wasm"}
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 wat = "1"

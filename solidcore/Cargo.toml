@@ -1,7 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/solidcore", "crates/solidcore-kernel", "crates/solidcore-sweep", "crates/solidcore-blend", "crates/solidcore-offset", "crates/cad-values", "crates/cad-geom", "crates/cad-mesh", "crates/cad-nurbs", "crates/solidcore-failure", "crates/solidcore-record", "crates/solidcore-convert", "crates/solidcore-tess", "crates/goldens", "crates/solidcore-ssi", "crates/solidcore-step-export", "crates/xtask", "crates/solidcore-ops", "crates/solidcore-step", "crates/solidcore-cadir", "crates/diagnostics"]
-default-members = ["crates/solidcore"]
+members = ["crates/cad-geom", "crates/cad-mesh", "crates/cad-nurbs", "crates/cad-values", "crates/solidcore", "crates/solidcore-blend", "crates/solidcore-cadir", "crates/solidcore-convert", "crates/solidcore-failure", "crates/solidcore-kernel", "crates/solidcore-offset", "crates/solidcore-ops", "crates/solidcore-record", "crates/solidcore-step", "crates/solidcore-sweep", "crates/solidcore-tess"]
 
 [workspace.package]
 edition = "2021"

@@ -12,8 +12,8 @@
 [package]
 edition = "2024"
 rust-version = "1.87"
-name = "accesskit_winit"
-version = "0.34.1"
+name = "solidcraft-accesskit-winit"
+version = "0.58.0-qubit.1.g4fffc659fa86"
 authors = ["The AccessKit contributors"]
 build = false
 exclude = ["examples"]
@@ -33,6 +33,7 @@ keywords = [
 categories = ["gui"]
 license = "Apache-2.0"
 repository = "https://github.com/AccessKit/accesskit"
+publish = ["qubit"]
 
 [features]
 async-io = ["accesskit_unix/async-io"]
@@ -57,6 +58,9 @@ tokio = ["accesskit_unix/tokio"]
 name = "accesskit_winit"
 path = "src/lib.rs"
 
+[dependencies]
+winit = {version = "=0.58.0-qubit.1.g4fffc659fa86", default-features = false, path = "../../winit", package = "solidcraft-winit", registry = "qubit"}
+
 [dependencies.accesskit]
 version = "0.25.1"
 
@@ -72,20 +76,13 @@ features = ["std"]
 optional = true
 package = "raw-window-handle"
 
-[dependencies.winit]
-version = "0.30.5"
-default-features = false
-
-[dev-dependencies.winit]
-version = "0.30.5"
-features = [
+[dev-dependencies]
+winit = {features = [
     "x11",
     "wayland",
     "wayland-dlopen",
     "wayland-csd-adwaita",
-]
-default-features = false
-
+], default-features = false, path = "../../winit", package = "solidcraft-winit"}
 [target.'cfg(any(target_os = "linux", target_os = "dragonfly", target_os = "freebsd", target_os = "openbsd", target_os = "netbsd"))'.dependencies.accesskit_unix]
 version = "0.24.0"
 optional = true

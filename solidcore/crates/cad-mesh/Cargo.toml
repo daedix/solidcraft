@@ -1,9 +1,8 @@
 [package]
-name = "cad-mesh"
+name = "solidcore-cad-mesh"
 description = "The display mesh a kernel hands its applications: an indexed triangle mesh with per-vertex normals, a face id per triangle and edge polylines. Belongs to no kernel; computes no geometry."
 edition = "2024"
 license.workspace = true
-version.workspace = true
 rust-version = "1.88"
 repository = "https://github.com/tangency-labs/solidcore"
 keywords = ["cad", "mesh", "serde"]
@@ -11,9 +10,14 @@ categories = ["data-structures", "graphics"]
 
 # Layers §3: a kernel-neutral crate depends on no kernel, no geometry and no maths crate: the
 # neutral values and serde only.
+version = "0.58.0-qubit.1.g4fffc659fa86"
+publish = ["qubit"]
 [dependencies]
-cad-values = { version = "0.1.0", path = "../cad-values" }
+cad-values = {version = "=0.58.0-qubit.1.g4fffc659fa86", path = "../cad-values", package = "solidcore-cad-values", registry = "qubit"}
 serde = { version = "1", features = ["derive"] }
 
 [lints]
 workspace = true
+
+[lib]
+name = "cad_mesh"

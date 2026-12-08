@@ -1,10 +1,10 @@
 [package]
 name = "solidcraft-kernel-services"
 description = "Record and spline services shared by the kernel adapter and its geometry foundation"
-version.workspace = true
+version = "0.58.0-qubit.1.g4fffc659fa86"
 edition.workspace = true
 license.workspace = true
-publish = false
+publish = ["qubit"]
 
 [lints]
 workspace = true

@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-panel-layout"
 description = "Panel placement core for any host of the UI kit: panels registered by id, their dock, floating and window placement, stacking, allocation into rects, and the saved layout as a value"
-version.workspace = true
+version = "0.58.0-qubit.1.g4fffc659fa86"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

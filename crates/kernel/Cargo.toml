@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-kernel"
 description = "SolidCraft's kernel router: solids, extrude/revolve/booleans/fillets, meshes, measures and STEP behind our own API, answered by the kernels compiled in (today solidcore's adapter, crates/kernel-solidcore)"
-version.workspace = true
+version = "0.58.0-qubit.1.g4fffc659fa86"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -20,7 +21,7 @@ log = { workspace = true }
 
 [dev-dependencies]
 # A kernel built outside the tree, registered in the router's tests of the kernels it asks first.
-solidcraft-kernel-probe = { workspace = true }
+solidcraft-kernel-probe = {path = "../kernel-probe", features = []}
 
 [features]
 default = ["solidcore"]
@@ -33,7 +34,6 @@ solidcore = ["dep:solidcraft-kernel-solidcore"]
 solidcore-profile = ["solidcore", "solidcraft-kernel-solidcore/solidcore-profile"]
 # Open CASCADE (OCCT) as a second kernel beside solidcore, for measurement only
 # (docs/kernel-support.md). Off by default; no build we ship, no release and no CI job turns it on.
-backend-occt = ["solidcore", "solidcraft-kernel-solidcore/backend-occt"]
 # solidcore held as if it were another kernel, for measurement only (docs/design/kernel-layer.md
 # §12): with SOLIDCRAFT_KERNEL=loopback every solid body solidcore makes is held behind the
 # held-body handle. Off by default; no build we ship turns it on.

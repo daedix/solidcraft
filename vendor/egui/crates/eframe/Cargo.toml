@@ -1,8 +1,8 @@
 [package]
-name = "eframe"
-version.workspace = true
+name = "solidcraft-eframe"
 authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
 description = "egui framework - write GUI apps that compiles to web and/or natively"
+version = "0.58.0-qubit.1.g4fffc659fa86"
 edition.workspace = true
 rust-version.workspace = true
 homepage = "https://github.com/emilk/egui/tree/main/crates/eframe"
@@ -11,7 +11,8 @@ readme = "README.md"
 repository = "https://github.com/emilk/egui/tree/main/crates/eframe"
 categories = ["gui", "game-development"]
 keywords = ["egui", "gui", "gamedev"]
-include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml", "data/icon.png"]
+include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml", "data/icon.png", "LICENSE-APACHE", "LICENSE-MIT"]
+publish = ["qubit"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -22,6 +23,7 @@ rustdoc-args = ["--generate-link-to-definition"]
 workspace = true
 
 [lib]
+name = "eframe"
 
 
 [features]
