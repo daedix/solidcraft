@@ -164,9 +164,9 @@ class Workspace:
                     if edge:
                         yield edge
 
-    def release_plan(self, revision, upstream, upstream_tag, patched=False):
+    def release_plan(self, revision, upstream_tag, patched=False):
         marker = ".patched" if patched else ""
-        version = f"{upstream_tag[1:]}-qubit.{revision}{marker}.g{upstream[:12]}"
+        version = f"{upstream_tag[1:]}-qubit.{revision}{marker}"
         roots = {self.package_paths[name] for name in ROOTS}
         roots.update(self.patch_paths[name] for name in PATCH_ROOTS)
         graph = {}
@@ -350,7 +350,7 @@ def main():
     if not STABLE_TAG.fullmatch(args.tag):
         parser.error("--tag must name a stable release (vX.Y.Z)")
     workspace = Workspace(root)
-    plan = workspace.release_plan(args.revision, args.upstream, args.tag, patched=bool(args.patch))
+    plan = workspace.release_plan(args.revision, args.tag, patched=bool(args.patch))
     manifest = {
         "source": args.source, "upstream": args.upstream, "upstream_tag": args.tag,
         "tooling": args.tooling, "revision": args.revision,

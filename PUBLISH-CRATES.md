@@ -42,8 +42,7 @@ The generated `crates-release.json` records the upstream tag, upstream commit, t
 commit, source snapshot, revision and exact package names and versions in publishing order. The scripts choose the revision
 automatically: a changed upstream commit starts at revision 1, while another successful
 release of the same upstream commit increments the previous revision. An interrupted
-release resumes its existing revision when its source snapshot is unchanged. All crate versions in a batch share the stable tag's numeric version, private revision
-and upstream commit prefix, for example `0.53.0-qubit.1.g3e72c48cab00` (illustrative hash).
+release resumes its existing revision when its source snapshot is unchanged. All crates in a batch share the same version. New unpatched batches use versions such as `0.58.0-qubit.1`; older published versions may include an upstream commit suffix. The manifest records the full upstream commit for every batch.
 
 ## Recover or inspect a release
 
@@ -89,8 +88,8 @@ The publisher applies them to the selected tag in a temporary Git index before
 generating crate manifests. A patch that no longer applies stops preparation
 before any package upload. The release snapshot records the patched source tree
 and the tooling commit supplying the patches. The manifest lists the applied
-patches in order, and patched versions include `.patched.`, for example
-`0.58.0-qubit.3.patched.g4fffc659fa86`. All crates in the batch use the same
+patches in order, and patched versions end in `.patched`, for example
+`0.58.0-qubit.3.patched`. All crates in the batch use the same
 suffix so normal and patched dependencies do not mix.
 
 To publish both variants of a new upstream tag, first run the publisher with
