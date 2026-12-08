@@ -1,0 +1,407 @@
+diff --git a/crates/engine/src/cmd/design_link.rs b/crates/engine/src/cmd/design_link.rs
+--- a/crates/engine/src/cmd/design_link.rs
++++ b/crates/engine/src/cmd/design_link.rs
+@@ -32,7 +32,7 @@
+     if let Some(shown) = path.to_str()
+         && !shown.contains("://")
+         && solidcraft_io::vfs::remote(shown).is_none()
+-        && solidcraft_io::vfs::check_new(shown).is_ok()
++        && solidcraft_io::vfs::current_scope().is_none_or(|scope| scope.check_new(shown).is_ok())
+         && let Ok(full) = std::path::absolute(path)
+     {
+         let mut parent = full.parent();
+diff --git a/crates/engine/src/cmd/file.rs b/crates/engine/src/cmd/file.rs
+--- a/crates/engine/src/cmd/file.rs
++++ b/crates/engine/src/cmd/file.rs
+@@ -3051,8 +3051,8 @@
+     sign: bool,
+     signing_key: Option<&str>,
+ ) -> Result<Value> {
+-    // A path outside the agent's folders says so first, whatever its name.
+-    solidcraft_io::vfs::check(path).map_err(|e| EngineError::Other(e.to_string()))?;
++    // Verify the destination before preparing a save.
++    solidcraft_io::vfs::check_write(path).map_err(|e| EngineError::Other(e.to_string()))?;
+     if s.forms_prototype.is_some() {
+         return Err(bad(cmd, "finish or cancel the active Form before saving the design"));
+     }
+@@ -4871,7 +4871,7 @@
+     }
+     targets.push((path.to_string(), files.obj.as_bytes()));
+     for (t, _) in &targets {
+-        solidcraft_io::vfs::check(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
++        solidcraft_io::vfs::check_write(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
+     }
+     let mut written: Vec<String> = Vec::new();
+     for (t, bytes) in &targets {
+@@ -5294,7 +5294,7 @@
+     let mut targets: Vec<(String, &[u8])> = meshes.iter().map(|(n, b)| (dir.join(n).to_string_lossy().to_string(), b.as_slice())).collect();
+     targets.push((path.to_string(), main));
+     for (t, _) in &targets {
+-        solidcraft_io::vfs::check(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
++        solidcraft_io::vfs::check_write(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
+     }
+     let mut written: Vec<String> = Vec::new();
+     for (t, bytes) in &targets {
+@@ -5425,7 +5425,7 @@
+         pkg.meshes.iter().map(|(n, b)| (folder.join(format!("{name_start}{n}")).to_string_lossy().to_string(), b.as_slice())).collect();
+     targets.push((path.to_string(), pkg.xml.as_bytes()));
+     for (t, _) in &targets {
+-        solidcraft_io::vfs::check(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
++        solidcraft_io::vfs::check_write(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
+     }
+     if !pkg.meshes.is_empty() && solidcraft_io::safe_write::is_document_portal_grant_parent(&folder) {
+         return Err(bad(cmd, "Save the URDF in Documents or give SolidCraft access to the export folder so it can write the meshes."));
+diff --git a/crates/engine/src/plugin.rs b/crates/engine/src/plugin.rs
+--- a/crates/engine/src/plugin.rs
++++ b/crates/engine/src/plugin.rs
+@@ -1448,13 +1448,19 @@
+             .collect()
+     }
+     fn authorize_file_path(&self, path: &Path, write: bool) -> craft_plugin::Result<()> {
++        let path_text = path.to_string_lossy();
+         if let Some(scope) = solidcraft_io::vfs::current_scope() {
+-            // A write may make folders that do not exist yet (`write-file`): its nearest existing
+-            // ancestor must be in scope, as with `check_new`. A read needs the whole path to exist.
+-            let allowed = if write { scope.check_new(&path.to_string_lossy()) } else { scope.check(&path.to_string_lossy()) };
+-            return allowed.map_err(|e| HostError::PermissionDenied { permission: e.to_string() });
+-        }
+-        grant_covers(&self.session.plugin_state.file_grants, path, write)
++            // A write may make folders that do not exist yet: it checks the nearest existing
++            // ancestor. A read needs the whole path to exist.
++            let allowed = if write { scope.check_new(&path_text) } else { scope.check(&path_text) };
++            allowed.map_err(|e| HostError::PermissionDenied { permission: e.to_string() })?;
++        } else {
++            grant_covers(&self.session.plugin_state.file_grants, path, write)?;
++        }
++        if write {
++            solidcraft_io::vfs::check_write_destination(&path_text).map_err(|e| HostError::PermissionDenied { permission: e.to_string() })?;
++        }
++        Ok(())
+     }
+     fn authorize_input_file_path(&self, path: &Path) -> craft_plugin::Result<()> {
+         if cfg!(windows)
+diff --git a/crates/engine/src/plugin/package.rs b/crates/engine/src/plugin/package.rs
+--- a/crates/engine/src/plugin/package.rs
++++ b/crates/engine/src/plugin/package.rs
+@@ -83,20 +83,24 @@
+
+ /// Deleting a whole folder must not bypass a caller's hidden-path restrictions.
+ pub(super) fn check_remove_tree(root: &Path) -> Result<()> {
++    let check_write = |path: &Path| {
++        solidcraft_io::vfs::check_write(&path.to_string_lossy()).map_err(|e| HostError::PermissionDenied { permission: e.to_string() })
++    };
+     if solidcraft_io::vfs::current_scope().is_none() {
++        check_write(root)?;
+         return Ok(());
+     }
+     let mut pending = vec![root.to_path_buf()];
+     let mut entries = 0;
+     while let Some(dir) = pending.pop() {
+-        check(&dir)?;
++        check_write(&dir)?;
+         for entry in std::fs::read_dir(dir).map_err(io)? {
+             entries += 1;
+             if entries > MAX_FILES {
+                 return Err(invalid("installed package has too many entries"));
+             }
+             let path = entry.map_err(io)?.path();
+-            check(&path)?;
++            check_write(&path)?;
+             if std::fs::symlink_metadata(&path).map_err(io)?.is_dir() {
+                 pending.push(path);
+             }
+diff --git a/crates/engine/src/plugin/tests.rs b/crates/engine/src/plugin/tests.rs
+--- a/crates/engine/src/plugin/tests.rs
++++ b/crates/engine/src/plugin/tests.rs
+@@ -4690,6 +4690,20 @@
+         }
+     });
+     assert!(!root.join("New").exists() && !outside.join("New").exists(), "checking creates nothing");
++    let attachments = root.join("attachments");
++    std::fs::create_dir(&attachments).unwrap();
++    let input = attachments.join("input.json");
++    std::fs::write(&input, b"{}").unwrap();
++    let protection = solidcraft_io::vfs::protect_read_only_dir(&attachments).unwrap();
++    for scope in [None, Some(solidcraft_io::vfs::PathScope::new([root.clone()]))] {
++        solidcraft_io::vfs::scoped(scope, || {
++            assert!(host.authorize_file_path(&input, false).is_ok());
++            assert!(host.authorize_file_path(&input, true).is_err());
++            assert!(host.authorize_file_path(&attachments.join("new.json"), true).is_err());
++            assert!(host.authorize_file_path(&root.join("new.json"), true).is_ok());
++        });
++    }
++    drop(protection);
+     let _ = std::fs::remove_dir_all(&root);
+     let _ = std::fs::remove_dir_all(&outside);
+ }
+diff --git a/crates/engine/src/recovery.rs b/crates/engine/src/recovery.rs
+--- a/crates/engine/src/recovery.rs
++++ b/crates/engine/src/recovery.rs
+@@ -328,8 +328,12 @@
+     if !is_entry {
+         return Err(EngineError::Other(format!("no recovered design `{id}`")));
+     }
+-    for ext in ["json", "lock"].into_iter().chain(solidcraft_io::DESIGN_EXTS) {
+-        let _ = fs::remove_file(file(dir, id, ext));
++    let paths = ["json", "lock"].into_iter().chain(solidcraft_io::DESIGN_EXTS).map(|ext| file(dir, id, ext));
++    for path in paths.clone() {
++        solidcraft_io::vfs::check_write_destination(&path.to_string_lossy()).map_err(|error| EngineError::Other(error.to_string()))?;
++    }
++    for path in paths {
++        let _ = fs::remove_file(path);
+     }
+     Ok(())
+ }
+diff --git a/crates/io/src/library_files.rs b/crates/io/src/library_files.rs
+--- a/crates/io/src/library_files.rs
++++ b/crates/io/src/library_files.rs
+@@ -5,8 +5,12 @@
+ #[cfg(not(target_arch = "wasm32"))]
+ pub fn transfer(source: &str, destination: &str, original: &[u8], contents: &[u8], moving: bool) -> std::io::Result<()> {
+     use std::io::{Error, ErrorKind, Write};
+-    crate::vfs::check(source)?;
+-    crate::vfs::check(destination)?;
++    if moving {
++        crate::vfs::check_write(source)?;
++    } else {
++        crate::vfs::check(source)?;
++    }
++    crate::vfs::check_write(destination)?;
+     let source = Path::new(source);
+     let destination = Path::new(destination);
+     if !std::fs::symlink_metadata(source)?.file_type().is_file() {
+@@ -89,7 +93,7 @@
+ }
+
+ pub fn trash(path: &str) -> std::io::Result<()> {
+-    crate::vfs::check(path)?;
++    crate::vfs::check_write(path)?;
+     #[cfg(not(target_arch = "wasm32"))]
+     {
+         if !std::fs::symlink_metadata(Path::new(path))?.file_type().is_file() {
+diff --git a/crates/io/src/safe_write.rs b/crates/io/src/safe_write.rs
+--- a/crates/io/src/safe_write.rs
++++ b/crates/io/src/safe_write.rs
+@@ -512,7 +512,7 @@
+ /// `<path>.bak` first. A symbolic link at `path` is followed (the file it points to is replaced,
+ /// the link stays), and the file keeps the permissions it had. The app's own folders (autosave,
+ /// crash reports) write through this without a [`crate::vfs::PathScope`]; a command writing a
+-/// path it was given calls [`crate::vfs::check`] first, which judges where the link leads.
++/// path it was given checks its scope with [`crate::vfs::check_write`] first.
+ pub fn write_atomic(path: &Path, bytes: &[u8], backup: bool) -> std::io::Result<()> {
+     write_atomic_with(path, bytes, backup, |_| {})
+ }
+@@ -531,7 +531,9 @@
+         let _ = backup;
+         return crate::vfs::write(&path.to_string_lossy(), bytes);
+     }
+-    atomic_write_path(path).and_then(|target| write_steps(&target, bytes, backup, None, written)).map_err(|e| explain_denied(e, path))
++    let target = atomic_write_path(path).map_err(|e| explain_denied(e, path))?;
++    crate::vfs::check_write_path(&target)?;
++    write_steps(&target, bytes, backup, None, written).map_err(|e| explain_denied(e, path))
+ }
+
+ /// Write validated relative files into a folder. Every file is written through the atomic
+@@ -542,7 +544,7 @@
+ #[cfg(not(target_arch = "wasm32"))]
+ pub fn write_files_atomic(path: &Path, files: &[crate::safe_zip::File], overwrite: bool) -> std::io::Result<()> {
+     use std::io::{Error, ErrorKind};
+-    crate::vfs::check(&path.to_string_lossy())?;
++    crate::vfs::check_write(&path.to_string_lossy())?;
+     for file in files {
+         crate::safe_zip::checked_path(&file.path).map_err(|e| Error::new(ErrorKind::InvalidInput, e))?;
+         crate::vfs::check_new(&path.join(&file.path).to_string_lossy())?;
+@@ -751,6 +753,7 @@
+     if cfg!(target_arch = "wasm32") {
+         return crate::vfs::write(&path.to_string_lossy(), bytes);
+     }
++    crate::vfs::check_write_path(path)?;
+     let there = fs::symlink_metadata(path).ok();
+     if there.as_ref().is_some_and(|m| !m.is_file()) {
+         return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, format!("{}: not a regular file", path.display())));
+@@ -787,6 +790,7 @@
+         }
+         return crate::vfs::write(&name, bytes);
+     }
++    crate::vfs::check_write_path(path)?;
+     if is_document_portal(path) {
+         if fs::symlink_metadata(path).is_ok() {
+             return Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, "destination already exists"));
+diff --git a/crates/io/src/vfs.rs b/crates/io/src/vfs.rs
+--- a/crates/io/src/vfs.rs
++++ b/crates/io/src/vfs.rs
+@@ -46,7 +46,7 @@
+         Ok(out)
+     }
+     pub fn write(path: &str, bytes: &[u8]) -> Result<()> {
+-        check(path)?;
++        check_write(path)?;
+         touched();
+         std::fs::write(path, bytes)
+     }
+@@ -90,13 +90,13 @@
+         }
+     }
+     pub fn remove(path: &str) -> Result<()> {
+-        check(path)?;
++        check_write(path)?;
+         touched();
+         std::fs::remove_file(path)
+     }
+     /// A folder and the folders above it, where missing.
+     pub fn create_dir_all(path: &str) -> Result<()> {
+-        check(path)?;
++        check_write(path)?;
+         touched();
+         std::fs::create_dir_all(path)
+     }
+@@ -610,16 +610,16 @@
+
+     /// Whether `path` lies inside one of the folders, after following symlinks and `..`.
+     pub fn check(&self, path: &str) -> Result<()> {
+-        self.check_path(path, false)
++        self.check_path(path, false, false)
+     }
+
+     /// Check a destination whose parent directories may not exist yet, without creating them.
+     /// Existing ancestors still resolve through symlinks; missing components must be normal names.
+     pub fn check_new(&self, path: &str) -> Result<()> {
+-        self.check_path(path, true)
+-    }
+-
+-    fn check_path(&self, path: &str, new: bool) -> Result<()> {
++        self.check_path(path, true, false)
++    }
++
++    fn check_path(&self, path: &str, new: bool, write: bool) -> Result<()> {
+         let refused = || {
+             let roots: Vec<String> = self.roots.iter().chain(&self.design_roots).map(|r| r.display().to_string()).collect();
+             // A rejected folder is named by its supplied spelling and by its absolute one, so
+@@ -670,7 +670,13 @@
+         if cfg!(windows) && !local_drive_path(&resolved) {
+             return Err(windows("only paths on a local drive"));
+         }
+-        if self.contains(&resolved) { Ok(()) } else { Err(refused()) }
++        if !self.contains(&resolved) {
++            return Err(refused());
++        }
++        if write {
++            check_read_only_roots(|| Some(resolved))?;
++        }
++        Ok(())
+     }
+
+     /// Whether the resolved path `p` lies inside one of the folders.
+@@ -1151,16 +1157,64 @@
+     }
+ }
+
+-/// Refuse `path` if a scope is active and it lies outside. Code that reaches the disk without
+-/// going through this module calls it first. In the browser files are the host's, never the
+-/// disk, so there is nothing to confine.
+-// ponytail: checked then opened, so a local process racing a symlink swap in an allowed folder
+-// could still redirect one call; opening by handle (openat/O_NOFOLLOW) would close that.
++static READ_ONLY_DIRS: std::sync::RwLock<Vec<std::sync::Weak<std::path::PathBuf>>> = std::sync::RwLock::new(Vec::new());
++
++/// Protect a host-owned directory until the returned handle and its clones are dropped.
++/// Protection applies across threads to VFS writes, including generated companion files.
++pub fn protect_read_only_dir(dir: &std::path::Path) -> Result<std::sync::Arc<std::path::PathBuf>> {
++    let dir = std::sync::Arc::new(dir.canonicalize()?);
++    let mut roots = READ_ONLY_DIRS.write().map_err(|_| Error::other("read-only directory registry unavailable"))?;
++    roots.retain(|root| root.strong_count() != 0);
++    roots.push(std::sync::Arc::downgrade(&dir));
++    Ok(dir)
++}
++
++fn check_read_only_roots(destination: impl FnOnce() -> Option<std::path::PathBuf>) -> Result<()> {
++    let roots = READ_ONLY_DIRS.read().map_err(|_| Error::other("read-only directory registry unavailable"))?;
++    let mut roots = roots.iter().filter_map(std::sync::Weak::upgrade).peekable();
++    if roots.peek().is_some()
++        && let Some(path) = destination()
++        && roots.any(|root| path.starts_with(root.as_path()))
++    {
++        return Err(Error::new(ErrorKind::PermissionDenied, "session attachments are read-only"));
++    }
++    Ok(())
++}
++
++/// Check host-owned read-only directories before submitting a write whose parents may be absent.
++/// The caller still checks the path itself and any active scope when it performs the write.
++pub fn check_write_destination(path: &str) -> Result<()> {
++    check_write_path(std::path::Path::new(path))
++}
++
++/// Check host-owned protection for native atomic writers with an already-authorized path.
++pub(crate) fn check_write_path(path: &std::path::Path) -> Result<()> {
++    if cfg!(target_arch = "wasm32") || path.as_os_str().is_empty() || (cfg!(windows) && windows_refusal(&path.to_string_lossy()).is_some()) {
++        return Ok(());
++    }
++    check_read_only_roots(|| resolve_new(path).ok().filter(|path| !cfg!(windows) || local_drive_path(path)))
++}
++
++/// Refuse `path` if a scope is active and it lies outside. In the browser all files are host-owned.
+ pub fn check(path: &str) -> Result<()> {
+     if cfg!(target_arch = "wasm32") {
+         return Ok(());
+     }
+     SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check(path)))
++}
++
++/// Authorize a write to `path` under the current host and scope restrictions.
++/// Code that writes directly to disk calls this first.
++// ponytail: checked then opened, so a local process racing a symlink swap in an allowed folder
++// could still redirect one call; opening by handle (openat/O_NOFOLLOW) would close that.
++pub fn check_write(path: &str) -> Result<()> {
++    if cfg!(target_arch = "wasm32") {
++        return Ok(());
++    }
++    SCOPE.with(|s| match s.borrow().as_ref() {
++        Some(scope) => scope.check_path(path, false, true),
++        None => check_write_destination(path),
++    })
+ }
+
+ /// Read `path` although an agent's scope would refuse it, when it is a file of one of the
+@@ -1196,7 +1250,10 @@
+     if cfg!(target_arch = "wasm32") {
+         return Ok(());
+     }
+-    SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check_new(path)))
++    SCOPE.with(|s| match s.borrow().as_ref() {
++        Some(scope) => scope.check_path(path, true, true),
++        None => check_write_destination(path),
++    })
+ }
+
+ /// The start of a path that names a file in one of a plugin's granted folders by the grant's
+@@ -1677,6 +1734,30 @@
+
+     #[cfg(not(target_arch = "wasm32"))]
+     #[test]
++    fn host_read_only_directory_allows_reads_and_blocks_mutations_until_released() {
++        let root = tempfile::tempdir().unwrap();
++        let dir = root.path().join("attachments");
++        std::fs::create_dir(&dir).unwrap();
++        let file = dir.join("input.sc");
++        std::fs::write(&file, b"original").unwrap();
++        let lease = super::protect_read_only_dir(&dir).unwrap();
++        let path = file.to_string_lossy();
++        let future = dir.join("output/nested");
++        super::scoped(Some(super::PathScope::new([root.path().to_path_buf()])), || {
++            assert_eq!(super::read(&path, 64).unwrap(), b"original");
++            assert_eq!(super::write(&path, b"overwrite").unwrap_err().kind(), super::ErrorKind::PermissionDenied);
++            assert_eq!(super::remove(&path).unwrap_err().kind(), super::ErrorKind::PermissionDenied);
++            assert_eq!(super::create_new_dir_all(&future.to_string_lossy()).unwrap_err().kind(), super::ErrorKind::PermissionDenied);
++        });
++        assert_eq!(crate::safe_write::write_atomic(&file, b"overwrite", false).unwrap_err().kind(), super::ErrorKind::PermissionDenied);
++        assert_eq!(std::fs::read(&file).unwrap(), b"original");
++        drop(lease);
++        super::write(&path, b"allowed").unwrap();
++        assert_eq!(super::read(&path, 64).unwrap(), b"allowed");
++    }
++
++    #[cfg(not(target_arch = "wasm32"))]
++    #[test]
+     fn future_destinations_preserve_scope_and_do_not_create_directories() {
+         let root = super::temp_dir().join(format!("solidcraft-vfs-new-{}", std::process::id()));
+         let _ = std::fs::remove_dir_all(&root);

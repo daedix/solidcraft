@@ -79,3 +79,13 @@ local dependency name differs from the published name.
 
 Make release tooling fixes on `publish-crates`. The next run combines that tooling
 with the selected upstream tag.
+
+## Release-specific source patches
+
+Store unified Git diffs under `scripts/crate-release-patches/<upstream-tag>/`.
+Use paths relative to the upstream repository root and numeric file prefixes
+to make application order explicit. Commit the patches on `publish-crates`.
+The publisher applies them to the selected tag in a temporary Git index before
+generating crate manifests. A patch that no longer applies stops preparation
+before any package upload. The release snapshot records the patched source tree
+and the tooling commit supplying the patches.

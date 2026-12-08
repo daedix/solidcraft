@@ -18,6 +18,7 @@ UPSTREAM_TAGS = "refs/crate-release/upstream-tags"
 MANIFEST = "crates-release.json"
 RELEASES = "repos/tangency-labs/solidcraft/releases"
 STABLE_TAG = re.compile(r"v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)")
+PATCH_ROOT = "scripts/crate-release-patches"
 TOOL_PATHS = (
     "PUBLISH-CRATES.md",
     "scripts/crate_release.py",
@@ -145,13 +146,23 @@ def release_source(tag, upstream, tooling):
     with tempfile.TemporaryDirectory(prefix="solidcraft-release-index-") as directory:
         env = {**os.environ, "GIT_INDEX_FILE": str(Path(directory) / "index")}
         subprocess.run(("git", "read-tree", upstream), env=env, check=True)
-        for path in TOOL_PATHS:
+        paths = TOOL_PATHS
+        if git("ls-tree", tooling, "--", PATCH_ROOT):
+            paths += (PATCH_ROOT,)
+        for path in paths:
             if git("ls-tree", upstream, "--", path):
                 raise ReleaseError(f"upstream {tag} now owns {path}; reconcile the tooling overlay")
             if not git("ls-tree", tooling, "--", path):
                 raise ReleaseError(f"release tooling is missing {path}")
-        entries = subprocess.check_output(("git", "ls-tree", "-rz", tooling, "--", *TOOL_PATHS))
+        entries = subprocess.check_output(("git", "ls-tree", "-rz", tooling, "--", *paths))
         subprocess.run(("git", "update-index", "-z", "--index-info"), input=entries, env=env, check=True)
+        patch_dir = f"{PATCH_ROOT}/{tag}"
+        for patch in git("ls-tree", "-r", "--name-only", tooling, "--", patch_dir).splitlines():
+            if not patch.endswith(".patch"):
+                continue
+            data = subprocess.check_output(("git", "show", f"{tooling}:{patch}"))
+            print(f"Applying {patch}", flush=True)
+            subprocess.run(("git", "apply", "--cached", "--whitespace=error"), input=data, env=env, check=True)
         tree = subprocess.check_output(("git", "write-tree"), text=True, env=env).strip()
 
     name, email, date = git("show", "-s", "--format=%an%x00%ae%x00%aI", tooling).split("\0")
