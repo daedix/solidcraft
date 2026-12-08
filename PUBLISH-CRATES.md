@@ -88,4 +88,12 @@ to make application order explicit. Commit the patches on `publish-crates`.
 The publisher applies them to the selected tag in a temporary Git index before
 generating crate manifests. A patch that no longer applies stops preparation
 before any package upload. The release snapshot records the patched source tree
-and the tooling commit supplying the patches.
+and the tooling commit supplying the patches. The manifest lists the applied
+patches in order, and patched versions include `.patched.`, for example
+`0.58.0-qubit.3.patched.g4fffc659fa86`. All crates in the batch use the same
+suffix so normal and patched dependencies do not mix.
+
+To publish both variants of a new upstream tag, first run the publisher with
+`--tag <tag> --without-patches`. Then publish again with `--tag <tag>` to apply
+the patches. If the original batch is already available, publish only the
+patched batch and keep the original version available.

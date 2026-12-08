@@ -141,7 +141,15 @@ def stable_release(requested):
     return tag, upstream
 
 
-def release_source(tag, upstream, tooling):
+def release_patches(tag, tooling):
+    patch_dir = f"{PATCH_ROOT}/{tag}"
+    return [
+        path for path in git("ls-tree", "-r", "--name-only", tooling, "--", patch_dir).splitlines()
+        if path.endswith(".patch")
+    ]
+
+
+def release_source(tag, upstream, tooling, patches):
     """Build a reproducible source commit from the tag and fork-owned tooling files."""
     with tempfile.TemporaryDirectory(prefix="solidcraft-release-index-") as directory:
         env = {**os.environ, "GIT_INDEX_FILE": str(Path(directory) / "index")}
@@ -156,10 +164,7 @@ def release_source(tag, upstream, tooling):
                 raise ReleaseError(f"release tooling is missing {path}")
         entries = subprocess.check_output(("git", "ls-tree", "-rz", tooling, "--", *paths))
         subprocess.run(("git", "update-index", "-z", "--index-info"), input=entries, env=env, check=True)
-        patch_dir = f"{PATCH_ROOT}/{tag}"
-        for patch in git("ls-tree", "-r", "--name-only", tooling, "--", patch_dir).splitlines():
-            if not patch.endswith(".patch"):
-                continue
+        for patch in patches:
             data = subprocess.check_output(("git", "show", f"{tooling}:{patch}"))
             print(f"Applying {patch}", flush=True)
             subprocess.run(("git", "apply", "--cached", "--whitespace=error"), input=data, env=env, check=True)
@@ -294,7 +299,7 @@ def run_release(cwd, *args):
     run(sys.executable, "-B", "scripts/crate_release.py", *args, cwd=cwd)
 
 
-def prepare_snapshot(worktree, branch, source, upstream, tag, tooling, revision, commit):
+def prepare_snapshot(worktree, branch, source, upstream, tag, tooling, revision, commit, patches):
     if not worktree.exists():
         if ref("refs/heads/" + branch):
             run("git", "worktree", "add", str(worktree), branch)
@@ -324,6 +329,7 @@ def prepare_snapshot(worktree, branch, source, upstream, tag, tooling, revision,
         run_release(
             worktree, "generate", "--upstream", upstream,
             "--revision", str(revision), "--source", source, "--tag", tag, "--tooling", tooling,
+            *(argument for path in patches for argument in ("--patch", path)),
         )
         run("git", "add", "-A", cwd=worktree)
         run("git", "commit", "-m", f"Prepare qubit crate release {branch}", cwd=worktree)
@@ -336,17 +342,18 @@ def prepare_snapshot(worktree, branch, source, upstream, tag, tooling, revision,
             ("source", source), ("upstream", upstream), ("upstream_tag", tag),
             ("tooling", tooling), ("revision", revision),
         )
-    ) or git("rev-parse", f"{commit}^") != source:
+    ) or info.get("patches", []) != patches or git("rev-parse", f"{commit}^") != source:
         raise ReleaseError(f"release provenance does not match {branch}")
     print(f"Release snapshot {commit} at {worktree}", flush=True)
     return commit
 
 
-def publish(prepare_only, requested, requested_tag, state):
+def publish(prepare_only, requested, requested_tag, state, without_patches):
     check_remotes()
     label, upstream = stable_release(requested_tag)
     tooling = git("rev-parse", "HEAD")
-    source = release_source(label, upstream, tooling)
+    patches = [] if without_patches else release_patches(label, tooling)
+    source = release_source(label, upstream, tooling, patches)
     refs = {}
     if not prepare_only:
         refs = remote_refs(
@@ -370,7 +377,7 @@ def publish(prepare_only, requested, requested_tag, state):
         return
 
     worktree = state / branch.removeprefix("release/")
-    commit = prepare_snapshot(worktree, branch, source, upstream, tag, tooling, revision, commit)
+    commit = prepare_snapshot(worktree, branch, source, upstream, tag, tooling, revision, commit, patches)
     if prepare_only:
         run_release(worktree, "verify")
         return
@@ -407,6 +414,7 @@ def main():
     parser.add_argument("mode", choices=("publish", "update"))
     parser.add_argument("--prepare-only", action="store_true", help="skip pushes and uploads")
     parser.add_argument("--tag", help="publish this official stable tag instead of the latest")
+    parser.add_argument("--without-patches", action="store_true", help="publish the original upstream sources")
     parser.add_argument("--revision", type=int, help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.tag is not None:
@@ -433,7 +441,7 @@ def main():
             # The fast-forward may have replaced the script. Let the new process take the lock.
             lock.close()
             os.execv("./scripts/publish-crates.sh", ["./scripts/publish-crates.sh", *sys.argv[2:]])
-        publish(args.prepare_only, args.revision, args.tag, releases)
+        publish(args.prepare_only, args.revision, args.tag, releases, args.without_patches)
 
 
 if __name__ == "__main__":

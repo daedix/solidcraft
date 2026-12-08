@@ -164,8 +164,9 @@ class Workspace:
                     if edge:
                         yield edge
 
-    def release_plan(self, revision, upstream, upstream_tag):
-        version = f"{upstream_tag[1:]}-qubit.{revision}.g{upstream[:12]}"
+    def release_plan(self, revision, upstream, upstream_tag, patched=False):
+        marker = ".patched" if patched else ""
+        version = f"{upstream_tag[1:]}-qubit.{revision}{marker}.g{upstream[:12]}"
         roots = {self.package_paths[name] for name in ROOTS}
         roots.update(self.patch_paths[name] for name in PATCH_ROOTS)
         graph = {}
@@ -332,6 +333,7 @@ def main():
         command.add_argument("--tag", required=True)
         command.add_argument("--source", required=name == "generate")
         command.add_argument("--tooling", required=name == "generate")
+        command.add_argument("--patch", action="append", default=[], help=argparse.SUPPRESS)
     for name in ("verify", "publish"):
         commands.add_parser(name)
     args = parser.parse_args()
@@ -348,11 +350,11 @@ def main():
     if not STABLE_TAG.fullmatch(args.tag):
         parser.error("--tag must name a stable release (vX.Y.Z)")
     workspace = Workspace(root)
-    plan = workspace.release_plan(args.revision, args.upstream, args.tag)
+    plan = workspace.release_plan(args.revision, args.upstream, args.tag, patched=bool(args.patch))
     manifest = {
         "source": args.source, "upstream": args.upstream, "upstream_tag": args.tag,
         "tooling": args.tooling, "revision": args.revision,
-        "registry": REGISTRY, "packages": list(plan.values()),
+        "registry": REGISTRY, "patches": args.patch, "packages": list(plan.values()),
     }
     output = json.dumps(manifest, indent=2) + "\n"
     if args.command == "generate":
