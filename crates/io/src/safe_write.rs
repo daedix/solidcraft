@@ -512,7 +512,7 @@ fn explain_denied(error: std::io::Error, path: &Path) -> std::io::Error {
 /// `<path>.bak` first. A symbolic link at `path` is followed (the file it points to is replaced,
 /// the link stays), and the file keeps the permissions it had. The app's own folders (autosave,
 /// crash reports) write through this without a [`crate::vfs::PathScope`]; a command writing a
-/// path it was given calls [`crate::vfs::check`] first, which judges where the link leads.
+/// path it was given checks its scope with [`crate::vfs::check_write`] first.
 pub fn write_atomic(path: &Path, bytes: &[u8], backup: bool) -> std::io::Result<()> {
     write_atomic_with(path, bytes, backup, |_| {})
 }
@@ -531,7 +531,9 @@ fn write_atomic_with(path: &Path, bytes: &[u8], backup: bool, written: impl FnOn
         let _ = backup;
         return crate::vfs::write(&path.to_string_lossy(), bytes);
     }
-    atomic_write_path(path).and_then(|target| write_steps(&target, bytes, backup, None, written)).map_err(|e| explain_denied(e, path))
+    let target = atomic_write_path(path).map_err(|e| explain_denied(e, path))?;
+    crate::vfs::check_write_path(&target)?;
+    write_steps(&target, bytes, backup, None, written).map_err(|e| explain_denied(e, path))
 }
 
 /// Write validated relative files into a folder. Every file is written through the atomic
@@ -542,7 +544,7 @@ fn write_atomic_with(path: &Path, bytes: &[u8], backup: bool, written: impl FnOn
 #[cfg(not(target_arch = "wasm32"))]
 pub fn write_files_atomic(path: &Path, files: &[crate::safe_zip::File], overwrite: bool) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind};
-    crate::vfs::check(&path.to_string_lossy())?;
+    crate::vfs::check_write(&path.to_string_lossy())?;
     for file in files {
         crate::safe_zip::checked_path(&file.path).map_err(|e| Error::new(ErrorKind::InvalidInput, e))?;
         crate::vfs::check_new(&path.join(&file.path).to_string_lossy())?;
@@ -751,6 +753,7 @@ pub fn write_atomic_no_follow(path: &Path, bytes: &[u8]) -> std::io::Result<()> 
     if cfg!(target_arch = "wasm32") {
         return crate::vfs::write(&path.to_string_lossy(), bytes);
     }
+    crate::vfs::check_write_path(path)?;
     let there = fs::symlink_metadata(path).ok();
     if there.as_ref().is_some_and(|m| !m.is_file()) {
         return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, format!("{}: not a regular file", path.display())));
@@ -787,6 +790,7 @@ pub fn create_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
         }
         return crate::vfs::write(&name, bytes);
     }
+    crate::vfs::check_write_path(path)?;
     if is_document_portal(path) {
         if fs::symlink_metadata(path).is_ok() {
             return Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, "destination already exists"));

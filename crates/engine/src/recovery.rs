@@ -328,8 +328,12 @@ pub fn remove(dir: &Path, id: &str) -> Result<()> {
     if !is_entry {
         return Err(EngineError::Other(format!("no recovered design `{id}`")));
     }
-    for ext in ["json", "lock"].into_iter().chain(solidcraft_io::DESIGN_EXTS) {
-        let _ = fs::remove_file(file(dir, id, ext));
+    let paths = ["json", "lock"].into_iter().chain(solidcraft_io::DESIGN_EXTS).map(|ext| file(dir, id, ext));
+    for path in paths.clone() {
+        solidcraft_io::vfs::check_write_destination(&path.to_string_lossy()).map_err(|error| EngineError::Other(error.to_string()))?;
+    }
+    for path in paths {
+        let _ = fs::remove_file(path);
     }
     Ok(())
 }

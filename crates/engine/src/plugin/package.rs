@@ -83,20 +83,24 @@ pub fn store_grants(s: &mut Session, package: &install::Unpacked, mut grants: Gr
 
 /// Deleting a whole folder must not bypass a caller's hidden-path restrictions.
 pub(super) fn check_remove_tree(root: &Path) -> Result<()> {
+    let check_write = |path: &Path| {
+        solidcraft_io::vfs::check_write(&path.to_string_lossy()).map_err(|e| HostError::PermissionDenied { permission: e.to_string() })
+    };
     if solidcraft_io::vfs::current_scope().is_none() {
+        check_write(root)?;
         return Ok(());
     }
     let mut pending = vec![root.to_path_buf()];
     let mut entries = 0;
     while let Some(dir) = pending.pop() {
-        check(&dir)?;
+        check_write(&dir)?;
         for entry in std::fs::read_dir(dir).map_err(io)? {
             entries += 1;
             if entries > MAX_FILES {
                 return Err(invalid("installed package has too many entries"));
             }
             let path = entry.map_err(io)?.path();
-            check(&path)?;
+            check_write(&path)?;
             if std::fs::symlink_metadata(&path).map_err(io)?.is_dir() {
                 pending.push(path);
             }
