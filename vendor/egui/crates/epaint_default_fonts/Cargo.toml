@@ -1,6 +1,5 @@
 [package]
-name = "epaint_default_fonts"
-version.workspace = true
+name = "solidcraft-epaint-default-fonts"
 authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
 description = "Default fonts for use in epaint / egui"
 edition.workspace = true
@@ -20,7 +19,11 @@ include = [
   "fonts/*.txt",
   "fonts/OFL.txt",
   "fonts/UFL.txt",
+  "LICENSE-APACHE",
+  "LICENSE-MIT",
 ]
+version = "0.53.0-qubit.2.g3e72c48cab23"
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -37,3 +40,6 @@ monochrome_emoji_fonts = []
 [package.metadata.docs.rs]
 all-features = true
 rustdoc-args = ["--generate-link-to-definition"]
+
+[lib]
+name = "epaint_default_fonts"

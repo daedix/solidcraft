@@ -8,7 +8,7 @@ rust-version.workspace = true
 publish = false
 
 [dependencies]
-solidcore = { path = "../solidcore" }
+solidcore = {path = "../solidcore", package = "solidcore-core", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 ssi = { path = "../ssi" }
 
 [lints]

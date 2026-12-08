@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-gpu"
 description = "SolidCraft GPU rendering: the viewport's render pipelines, offscreen captures, and display tessellation plans evaluated in a compute shader"
-version.workspace = true
+version = "0.53.0-qubit.2.g3e72c48cab23"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -36,11 +37,11 @@ wgpu = { workspace = true, features = ["gles"] }
 
 [dev-dependencies]
 image = { workspace = true }
-solidcraft-kernel = { workspace = true }
+solidcraft-kernel = {path = "../kernel", features = [], package = "solidcraft-kernel"}
 # Headless pictures of real designs (capture tests), built by the real kernel, solidcore, as in the
 # apps.
-solidcraft-engine = { workspace = true, features = ["bundled-render-library"] }
-solidcraft-io = { workspace = true }
+solidcraft-engine = {path = "../engine", features = ["bundled-render-library"], package = "solidcraft-engine"}
+solidcraft-io = {path = "../io", features = [], package = "solidcraft-io"}
 serde_json = { workspace = true }
 # The HLSL the D3D12 backend compiles (tests check it suits FXC).
 naga = { workspace = true, features = ["wgsl-in", "hlsl-out"] }

@@ -20,11 +20,11 @@ use wasmtime::component::{Component, Linker};
 use wasmtime::{CallHook, Config, Engine, Store, StoreLimits, StoreLimitsBuilder, UpdateDeadline};
 
 mod bindings {
-    wasmtime::component::bindgen!({ path: "../craft-plugin/wit", world: "command-plugin" });
+    wasmtime::component::bindgen!({ path: "package-wit/wit", world: "command-plugin" });
 }
 mod dialog_bindings {
     wasmtime::component::bindgen!({
-        path: "../craft-plugin/wit", world: "dialog-plugin",
+        path: "package-wit/wit", world: "dialog-plugin",
         with: {
             "craft:plugin/types": super::bindings::craft::plugin::types,
             "craft:plugin/commands": super::bindings::craft::plugin::commands,
@@ -45,7 +45,7 @@ mod folder_access;
 
 // A separate package lets both frozen 0.1 and current 0.2 components negotiate capabilities.
 mod host_bindings {
-    wasmtime::component::bindgen!({ path: "../craft-plugin/wit-host", world: "host-query" });
+    wasmtime::component::bindgen!({ path: "package-wit/wit-host", world: "host-query" });
 }
 use host_bindings::craft::host::capabilities;
 

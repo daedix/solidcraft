@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "crates/kernel/services", "apps/*", "xtask"]
+members = ["crates/color", "crates/control", "crates/control-egui", "crates/craft-plugin", "crates/craft-plugin-wasm", "crates/derive", "crates/develop", "crates/doc", "crates/dynamics", "crates/engine", "crates/format", "crates/geom", "crates/gpu", "crates/icon-svg", "crates/io", "crates/kernel", "crates/kernel-api", "crates/kernel/services", "crates/mcp", "crates/mcp-server", "crates/panel-layout", "crates/profile", "crates/render", "crates/sketch", "crates/smlib", "crates/space-mouse", "crates/theme", "crates/ui-registry", "crates/ui-text", "crates/ui-text-macros", "crates/viewport", "crates/viewport-egui", "crates/viewport-gpu", "crates/views", "crates/window-gpu", "vendor/winit"]
 # Third-party code kept with local fixes (vendor/), and the vendored SolidCore kernel (solidcore/);
 # neither is linted as ours. See CONTRIBUTING.md, "How the code is laid out".
 exclude = ["solidcore", "vendor"]
@@ -16,74 +16,74 @@ repository = "https://github.com/bherbruck/solidcraft"
 [workspace.dependencies]
 robust = "1.2"
 # internal
-craft-plugin = { path = "crates/craft-plugin" }
-craft-plugin-wasm = { path = "crates/craft-plugin-wasm" }
+craft-plugin = {path = "crates/craft-plugin", package = "solidcraft-plugin", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+craft-plugin-wasm = {path = "crates/craft-plugin-wasm", package = "solidcraft-plugin-wasm", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # the one embedded script runtime: Rhai in a sandbox (docs/design/scripting.md)
 craft-script = { path = "crates/script" }
-solidcraft-geom = { path = "crates/geom" }
-solidcraft-profile = { path = "crates/profile" }
-solidcraft-develop = { path = "crates/develop" }
-solidcraft-sketch = { path = "crates/sketch" }
-solidcraft-kernel = { path = "crates/kernel" }
-solidcraft-kernel-services = { path = "crates/kernel/services" }
+solidcraft-geom = {path = "crates/geom", package = "solidcraft-geom", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-profile = {path = "crates/profile", package = "solidcraft-profile", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-develop = {path = "crates/develop", package = "solidcraft-develop", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-sketch = {path = "crates/sketch", package = "solidcraft-sketch", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-kernel = {path = "crates/kernel", package = "solidcraft-kernel", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-kernel-services = {path = "crates/kernel/services", package = "solidcraft-kernel-services", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # The kernel interface: the trait a kernel's adapter implements (docs/design/kernel-layer.md)
-solidcraft-kernel-api = { path = "crates/kernel-api" }
-solidcraft-smlib = { path = "crates/smlib" }
-solidcraft-render = { path = "crates/render" }
-solidcraft-dynamics = { path = "crates/dynamics" }
-solidcraft-gpu = { path = "crates/gpu" }
-solidcraft-doc = { path = "crates/doc" }
+solidcraft-kernel-api = {path = "crates/kernel-api", package = "solidcraft-kernel-api", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-smlib = {path = "crates/smlib", package = "solidcraft-smlib", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-render = {path = "crates/render", package = "solidcraft-render", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-dynamics = {path = "crates/dynamics", package = "solidcraft-dynamics", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-gpu = {path = "crates/gpu", package = "solidcraft-gpu", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-doc = {path = "crates/doc", package = "solidcraft-doc", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # Versioned file formats: the format tag, the version registry and its upgrade, a newer file told
-solidcraft-format = { path = "crates/format" }
-solidcraft-io = { path = "crates/io" }
+solidcraft-format = {path = "crates/format", package = "solidcraft-format", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-io = {path = "crates/io", package = "solidcraft-io", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 solidcraft-exchange = { path = "crates/exchange" }
 # A saved design's picture and summary for file browsers, without the kernel (apps/solidcraft-quicklook)
 solidcraft-design-preview = { path = "crates/design-preview" }
-solidcraft-icon-svg = { path = "crates/icon-svg" }
-solidcraft-engine = { path = "crates/engine" }
+solidcraft-icon-svg = {path = "crates/icon-svg", package = "solidcraft-icon-svg", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-engine = {path = "crates/engine", package = "solidcraft-engine", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # Without its default features, so an app built with `--no-default-features` leaves out what
 # they bring (usage statistics); each app turns them on in its own defaults.
 solidcraft-ui-egui = { path = "crates/ui-egui", default-features = false }
 solidcraft-ui-kit = { path = "crates/ui-kit" }
 # The app-neutral panel placement core: panels by id, dock, floating and window placement, saved layout values
-solidcraft-panel-layout = { path = "crates/panel-layout" }
+solidcraft-panel-layout = {path = "crates/panel-layout", package = "solidcraft-panel-layout", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 solidcraft-look = { path = "crates/look" }
-solidcraft-ui-registry = { path = "crates/ui-registry" }
-solidcraft-color = { path = "crates/color" }
+solidcraft-ui-registry = {path = "crates/ui-registry", package = "solidcraft-ui-registry", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-color = {path = "crates/color", package = "solidcraft-color", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 solidcraft-display-units = { path = "crates/display-units" }
-solidcraft-ui-text = { path = "crates/ui-text" }
-solidcraft-ui-text-macros = { path = "crates/ui-text-macros" }
-solidcraft-theme = { path = "crates/theme" }
-solidcraft-viewport = { path = "crates/viewport" }
-solidcraft-views = { path = "crates/views" }
-solidcraft-viewport-egui = { path = "crates/viewport-egui" }
-solidcraft-viewport-gpu = { path = "crates/viewport-gpu" }
-solidcraft-window-gpu = { path = "crates/window-gpu" }
-solidcraft-space-mouse = { path = "crates/space-mouse" }
-solidcraft-mcp = { path = "crates/mcp" }
-solidcraft-mcp-server = { path = "crates/mcp-server" }
-solidcraft-control = { path = "crates/control" }
-solidcraft-control-egui = { path = "crates/control-egui" }
-solidcraft-derive = { path = "crates/derive" }
+solidcraft-ui-text = {path = "crates/ui-text", package = "solidcraft-ui-text", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-ui-text-macros = {path = "crates/ui-text-macros", package = "solidcraft-ui-text-macros", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-theme = {path = "crates/theme", package = "solidcraft-theme", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-viewport = {path = "crates/viewport", package = "solidcraft-viewport", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-views = {path = "crates/views", package = "solidcraft-views", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-viewport-egui = {path = "crates/viewport-egui", package = "solidcraft-viewport-egui", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-viewport-gpu = {path = "crates/viewport-gpu", package = "solidcraft-viewport-gpu", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-window-gpu = {path = "crates/window-gpu", package = "solidcraft-window-gpu", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-space-mouse = {path = "crates/space-mouse", package = "solidcraft-space-mouse", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-mcp = {path = "crates/mcp", package = "solidcraft-mcp", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-mcp-server = {path = "crates/mcp-server", package = "solidcraft-mcp-server", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-control = {path = "crates/control", package = "solidcraft-control", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-control-egui = {path = "crates/control-egui", package = "solidcraft-control-egui", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-derive = {path = "crates/derive", package = "solidcraft-derive", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 solidcraft-3dx-client = { path = "crates/threedx-client" }
 # The Rust port of NVIDIA's SMLib (Apache-2.0), the B-rep kernel behind crates/smlib. Vendored with
 # `git subtree` at solidcore: that tree is the source of truth, and
 # .github/workflows/solidcore-mirror.yml pushes changes in it back to its own repository (#13153).
-solidcore = { path = "solidcore/crates/solidcore" }
+solidcore = {path = "solidcore/crates/solidcore", package = "solidcore-core", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # Geometry as data (solidcore's layers §1, "Record"): the B-rep record, its structural validation
 # and the native body file. Vendored with solidcore, in the same subtree.
-solidcore-record = { path = "solidcore/crates/solidcore-record" }
+solidcore-record = {path = "solidcore/crates/solidcore-record", package = "solidcore-record", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # The modelling layer (solidcore's layers §1, "Ops"): the record-level calls SolidCraft makes into the
 # kernel, converting through solidcore-convert.
-solidcore-ops = { path = "solidcore/crates/solidcore-ops" }
+solidcore-ops = {path = "solidcore/crates/solidcore-ops", package = "solidcore-ops", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # STEP import and export (vendored with solidcore): the Part 21 parser is solidcore-record's.
-solidcore-step = { path = "solidcore/crates/solidcore-step" }
+solidcore-step = {path = "solidcore/crates/solidcore-step", package = "solidcore-step", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # CADIR (cadmpeg's neutral CAD model) read into B-rep records, as the STEP reader assembles them.
-solidcore-cadir = { path = "solidcore/crates/solidcore-cadir" }
+solidcore-cadir = {path = "solidcore/crates/solidcore-cadir", package = "solidcore-cadir", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # Geometry made drawable (solidcore's layers §3): the one mesher, SolidCraft's, moved into the
 # subtree (RFC 0003, item 1.1), with the display mesh and its levels of detail, the types
 # SolidCraft's meshes are. Vendored with solidcore, in the same subtree.
-solidcore-tess = { path = "solidcore/crates/solidcore-tess" }
+solidcore-tess = {path = "solidcore/crates/solidcore-tess", package = "solidcore-tess", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 # test tooling: a dev-dependency only (xtask/src/layers.rs)
 solidcraft-testkit = { path = "crates/testkit" }
 
@@ -187,11 +187,11 @@ rhai = { version = "1.27", default-features = false, features = ["std", "sync", 
 
 # ui
 # default_fonts: the built-in Hack is the UI's symbol fallback (#2955); 0.37 no longer turns it on.
-egui = { version = "0.37", features = ["default_fonts"] }
-eframe = { version = "0.37", default-features = false, features = ["persistence"] }
+egui = {version = "=0.53.0-qubit.2.g3e72c48cab23", features = ["default_fonts"], path = "vendor/egui/crates/egui", package = "solidcraft-egui", registry = "qubit"}
+eframe = {version = "=0.53.0-qubit.2.g3e72c48cab23", default-features = false, features = ["persistence"], path = "vendor/egui/crates/eframe", package = "solidcraft-eframe", registry = "qubit"}
 # Instant/SystemTime that also work in the browser (std panics on wasm32-unknown-unknown).
 web-time = "1"
-egui-wgpu = "0.37"
+egui-wgpu = {version = "=0.53.0-qubit.2.g3e72c48cab23", path = "vendor/egui/crates/egui-wgpu", package = "solidcraft-egui-wgpu", registry = "qubit"}
 # the wgpu egui-wgpu uses, for compute (crates/gpu); backends come from the apps' features
 wgpu = { version = "30", default-features = false, features = ["std", "wgsl"] }
 naga = { version = "30", default-features = false }
@@ -200,6 +200,7 @@ rfd = "0.17"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+unexpected_cfgs = {level = "warn", check-cfg = ["cfg(feature, values(\"backend-occt\"))"]}
 
 [workspace.lints.clippy]
 dbg_macro = "warn"
@@ -305,19 +306,9 @@ opt-level = 3
 [patch.crates-io]
 # egui 0.37.0, vendored with `git subtree` so SolidCraft can carry its own changes (vendor/README.md).
 # egui-wgpu keeps OpenGL pipelines, resolve textures and CAD callbacks at the same safe sample count.
-ecolor = { path = "vendor/egui/crates/ecolor" }
-eframe = { path = "vendor/egui/crates/eframe" }
-egui = { path = "vendor/egui/crates/egui" }
-egui-wgpu = { path = "vendor/egui/crates/egui-wgpu" }
-egui-winit = { path = "vendor/egui/crates/egui-winit" }
-egui_glow = { path = "vendor/egui/crates/egui_glow" }
-emath = { path = "vendor/egui/crates/emath" }
-epaint = { path = "vendor/egui/crates/epaint" }
-epaint_default_fonts = { path = "vendor/egui/crates/epaint_default_fonts" }
 
 # Deliver trackpad pinch and rotation gestures on Wayland (zwp_pointer_gestures_v1), which
 # winit 0.30 never binds and eframe 0.37 still requires winit 0.30.
-winit = { path = "vendor/winit" }
 
 # Mutation testing (cargo-mutants, docs/mutation-testing.md): the ci profile with incremental
 # builds, since every mutant rebuilds the crates above the one it changes.

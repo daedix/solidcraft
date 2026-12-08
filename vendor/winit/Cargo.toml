@@ -12,8 +12,8 @@
 [package]
 edition = "2021"
 rust-version = "1.70.0"
-name = "winit"
-version = "0.30.13"
+name = "solidcraft-winit"
+version = "0.53.0-qubit.2.g3e72c48cab23"
 authors = [
     "The winit contributors",
     "Pierre Krieger <pierre.krieger1708@gmail.com>",
@@ -37,11 +37,12 @@ autotests = false
 autobenches = false
 description = "Cross-platform window creation library."
 documentation = "https://docs.rs/winit"
-readme = "README.md"
+readme = false
 keywords = ["windowing"]
 categories = ["gui"]
 license = "Apache-2.0"
 repository = "https://github.com/rust-windowing/winit"
+publish = ["qubit"]
 
 [package.metadata.docs.rs]
 features = [

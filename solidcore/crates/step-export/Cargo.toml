@@ -7,8 +7,8 @@ version.workspace = true
 publish = false
 
 [dependencies]
-solidcore = { path = "../solidcore" }
-solidcore-record = { path = "../solidcore-record" }
+solidcore = {path = "../solidcore", package = "solidcore-core", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcore-record = {path = "../solidcore-record", package = "solidcore-record", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 
 [lints]
 workspace = true

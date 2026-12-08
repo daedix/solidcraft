@@ -10,9 +10,9 @@ publish = false
 [workspace]
 
 [dependencies]
-solidcraft-kernel = { path = "../../../crates/kernel" }
-solidcraft-geom = { path = "../../../crates/geom" }
-solidcore-record = { path = "../../../solidcore/crates/solidcore-record" }
+solidcraft-kernel = {path = "../../../crates/kernel", package = "solidcraft-kernel", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcraft-geom = {path = "../../../crates/geom", package = "solidcraft-geom", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcore-record = {path = "../../../solidcore/crates/solidcore-record", package = "solidcore-record", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 serde_json = "1"
 
 [profile.release]

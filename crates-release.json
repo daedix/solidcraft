@@ -1,0 +1,346 @@
+{
+  "source": "6e334e0ba2c94fcad3d3a010d05aca67e7cee6f8",
+  "upstream": "3e72c48cab23928618506027d7832d0477d56b56",
+  "upstream_tag": "v0.53.0",
+  "tooling": "1f48547e69fe2c0b68c13e7285fdcf3b422e45c3",
+  "revision": 2,
+  "registry": "qubit",
+  "packages": [
+    {
+      "original": "solidcraft-color",
+      "name": "solidcraft-color",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/color/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-control",
+      "name": "solidcraft-control",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/control/Cargo.toml"
+    },
+    {
+      "original": "craft-plugin",
+      "name": "solidcraft-plugin",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/craft-plugin/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-derive",
+      "name": "solidcraft-derive",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/derive/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-format",
+      "name": "solidcraft-format",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/format/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-icon-svg",
+      "name": "solidcraft-icon-svg",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/icon-svg/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-mcp-server",
+      "name": "solidcraft-mcp-server",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/mcp-server/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-panel-layout",
+      "name": "solidcraft-panel-layout",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/panel-layout/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-profile",
+      "name": "solidcraft-profile",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/profile/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-space-mouse",
+      "name": "solidcraft-space-mouse",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/space-mouse/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-ui-text",
+      "name": "solidcraft-ui-text",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/ui-text/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-ui-text-macros",
+      "name": "solidcraft-ui-text-macros",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/ui-text-macros/Cargo.toml"
+    },
+    {
+      "original": "solidcore",
+      "name": "solidcore-core",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "solidcore/crates/solidcore/Cargo.toml"
+    },
+    {
+      "original": "solidcore-record",
+      "name": "solidcore-record",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "solidcore/crates/solidcore-record/Cargo.toml"
+    },
+    {
+      "original": "emath",
+      "name": "solidcraft-emath",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/emath/Cargo.toml"
+    },
+    {
+      "original": "epaint_default_fonts",
+      "name": "solidcraft-epaint-default-fonts",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/epaint_default_fonts/Cargo.toml"
+    },
+    {
+      "original": "winit",
+      "name": "solidcraft-winit",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/winit/Cargo.toml"
+    },
+    {
+      "original": "craft-plugin-wasm",
+      "name": "solidcraft-plugin-wasm",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/craft-plugin-wasm/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-kernel-api",
+      "name": "solidcraft-kernel-api",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/kernel-api/Cargo.toml"
+    },
+    {
+      "original": "solidcore-convert",
+      "name": "solidcore-convert",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "solidcore/crates/solidcore-convert/Cargo.toml"
+    },
+    {
+      "original": "ecolor",
+      "name": "solidcraft-ecolor",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/ecolor/Cargo.toml"
+    },
+    {
+      "original": "accesskit_winit",
+      "name": "solidcraft-accesskit-winit",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/qubit-winit-adapters/accesskit_winit/Cargo.toml"
+    },
+    {
+      "original": "glutin-winit",
+      "name": "solidcraft-glutin-winit",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/qubit-winit-adapters/glutin-winit/Cargo.toml"
+    },
+    {
+      "original": "solidcore-ops",
+      "name": "solidcore-ops",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "solidcore/crates/solidcore-ops/Cargo.toml"
+    },
+    {
+      "original": "solidcore-tess",
+      "name": "solidcore-tess",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "solidcore/crates/solidcore-tess/Cargo.toml"
+    },
+    {
+      "original": "epaint",
+      "name": "solidcraft-epaint",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/epaint/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-kernel-services",
+      "name": "solidcraft-kernel-services",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/kernel/services/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-viewport",
+      "name": "solidcraft-viewport",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/viewport/Cargo.toml"
+    },
+    {
+      "original": "solidcore-step",
+      "name": "solidcore-step",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "solidcore/crates/solidcore-step/Cargo.toml"
+    },
+    {
+      "original": "egui",
+      "name": "solidcraft-egui",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/egui/Cargo.toml"
+    },
+    {
+      "original": "egui_system_font_provider",
+      "name": "solidcraft-egui-system-font-provider",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/egui_system_font_provider/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-control-egui",
+      "name": "solidcraft-control-egui",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/control-egui/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-geom",
+      "name": "solidcraft-geom",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/geom/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-theme",
+      "name": "solidcraft-theme",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/theme/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-ui-registry",
+      "name": "solidcraft-ui-registry",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/ui-registry/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-viewport-gpu",
+      "name": "solidcraft-viewport-gpu",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/viewport-gpu/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-views",
+      "name": "solidcraft-views",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/views/Cargo.toml"
+    },
+    {
+      "original": "solidcore-cadir",
+      "name": "solidcore-cadir",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "solidcore/crates/solidcore-cadir/Cargo.toml"
+    },
+    {
+      "original": "egui-wgpu",
+      "name": "solidcraft-egui-wgpu",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/egui-wgpu/Cargo.toml"
+    },
+    {
+      "original": "egui-winit",
+      "name": "solidcraft-egui-winit",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/egui-winit/Cargo.toml"
+    },
+    {
+      "original": "egui_inspection",
+      "name": "solidcraft-egui-inspection",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/egui_inspection/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-dynamics",
+      "name": "solidcraft-dynamics",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/dynamics/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-render",
+      "name": "solidcraft-render",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/render/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-smlib",
+      "name": "solidcraft-smlib",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/smlib/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-viewport-egui",
+      "name": "solidcraft-viewport-egui",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/viewport-egui/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-window-gpu",
+      "name": "solidcraft-window-gpu",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/window-gpu/Cargo.toml"
+    },
+    {
+      "original": "egui_glow",
+      "name": "solidcraft-egui-glow",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/egui_glow/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-gpu",
+      "name": "solidcraft-gpu",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/gpu/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-kernel",
+      "name": "solidcraft-kernel",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/kernel/Cargo.toml"
+    },
+    {
+      "original": "eframe",
+      "name": "solidcraft-eframe",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "vendor/egui/crates/eframe/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-develop",
+      "name": "solidcraft-develop",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/develop/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-sketch",
+      "name": "solidcraft-sketch",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/sketch/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-doc",
+      "name": "solidcraft-doc",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/doc/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-io",
+      "name": "solidcraft-io",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/io/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-engine",
+      "name": "solidcraft-engine",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/engine/Cargo.toml"
+    },
+    {
+      "original": "solidcraft-mcp",
+      "name": "solidcraft-mcp",
+      "version": "0.53.0-qubit.2.g3e72c48cab23",
+      "manifest": "crates/mcp/Cargo.toml"
+    }
+  ]
+}

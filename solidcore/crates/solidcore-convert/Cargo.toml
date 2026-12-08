@@ -3,8 +3,7 @@ name = "solidcore-convert"
 description = "The one conversion between solidcore-record's plain data and the kernel's values: field copies, no geometry"
 edition.workspace = true
 license.workspace = true
-version.workspace = true
-publish = false
+publish = ["qubit"]
 # solidcore-record needs Rust 1.88 (edition 2024 let chains).
 rust-version = "1.88"
 repository = "https://github.com/tangency-labs/solidcore"
@@ -13,9 +12,10 @@ categories = ["data-structures", "science"]
 
 # Layers §3: the conversion sits on the record and the kernel only; the modelling layer and the
 # mesher both use it.
+version = "0.53.0-qubit.2.g3e72c48cab23"
 [dependencies]
-solidcore = { path = "../solidcore" }
-solidcore-record = { path = "../solidcore-record" }
+solidcore = {path = "../solidcore", package = "solidcore-core", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
+solidcore-record = {path = "../solidcore-record", package = "solidcore-record", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 
 [dev-dependencies]
 flate2 = "1.1"

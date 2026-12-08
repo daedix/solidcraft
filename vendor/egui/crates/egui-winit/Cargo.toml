@@ -1,6 +1,5 @@
 [package]
-name = "egui-winit"
-version.workspace = true
+name = "solidcraft-egui-winit"
 authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
 description = "Bindings for using egui with winit"
 edition.workspace = true
@@ -11,7 +10,9 @@ readme = "README.md"
 repository = "https://github.com/emilk/egui/tree/main/crates/egui-winit"
 categories = ["gui", "game-development"]
 keywords = ["winit", "egui", "gui", "gamedev"]
-include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml"]
+include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT"]
+version = "0.53.0-qubit.2.g3e72c48cab23"
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -123,3 +124,6 @@ wayland-cursor = { workspace = true, optional = true }
 
 [target.'cfg(not(target_os = "android"))'.dependencies]
 arboard = { workspace = true, optional = true, features = ["image-data"] }
+
+[lib]
+name = "egui_winit"

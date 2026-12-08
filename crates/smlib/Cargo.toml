@@ -1,10 +1,10 @@
 [package]
 name = "solidcraft-smlib"
 description = "SolidCraft: the B-rep kernel, solidcore (tangency-labs/solidcore, the Rust port of NVIDIA's SMLib, Apache-2.0), behind a safe wrapper"
-version.workspace = true
+version = "0.53.0-qubit.2.g3e72c48cab23"
 edition.workspace = true
 license.workspace = true
-publish = false
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -25,5 +25,5 @@ solidcore = { workspace = true }
 solidcore-profile = ["solidcore/profile", "solidcore-ops/profile"]
 
 [dev-dependencies]
-solidcraft-profile = { workspace = true, features = ["enabled"] }
+solidcraft-profile = {path = "../profile", features = ["enabled"], package = "solidcraft-profile"}
 flate2 = "1.1"

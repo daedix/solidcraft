@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-color"
 description = "Colour rules and data any crate may share: the sRGB transfer function, colours as #rrggbb text and the surface analysis palette"
-version.workspace = true
+version = "0.53.0-qubit.2.g3e72c48cab23"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

@@ -9,7 +9,7 @@ publish = false
 
 [dev-dependencies]
 # The transcendental functions, `solidcore::math::det`, for the tests and examples.
-solidcore = { path = "../solidcore" }
+solidcore = {path = "../solidcore", package = "solidcore-core", version = "=0.53.0-qubit.2.g3e72c48cab23", registry = "qubit"}
 
 [lints]
 workspace = true
