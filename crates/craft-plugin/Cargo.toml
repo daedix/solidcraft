@@ -1,9 +1,10 @@
 [package]
-name = "craft-plugin"
+name = "solidcraft-plugin"
 description = "App-independent command plugin contracts, manifests and permissions"
-version.workspace = true
+version = "0.58.0-qubit.3.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -22,3 +23,6 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 url = { workspace = true }
+
+[lib]
+name = "craft_plugin"

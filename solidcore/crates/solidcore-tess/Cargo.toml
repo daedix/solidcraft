@@ -3,8 +3,7 @@ name = "solidcore-tess"
 description = "Geometry made drawable: each face of a B-rep record meshed in its own (u, v), edges sampled once so faces meet exactly, as a plan the CPU or a GPU evaluates, plus display levels of detail"
 edition = "2024"
 license.workspace = true
-version.workspace = true
-publish = false
+publish = ["qubit"]
 # Let chains (edition 2024, Rust 1.88).
 rust-version = "1.88"
 repository = "https://github.com/tangency-labs/solidcore"
@@ -12,11 +11,12 @@ keywords = ["cad", "brep", "nurbs", "tessellation", "mesh"]
 categories = ["graphics", "mathematics"]
 
 # Layers §3: tess depends on the kernel and the record only (and their one conversion).
+version = "0.58.0-qubit.3.patched"
 [dependencies]
-solidcore = { path = "../solidcore" }
-cad-mesh = { path = "../cad-mesh" }
-solidcore-record = { path = "../solidcore-record" }
-solidcore-convert = { path = "../solidcore-convert" }
+solidcore = {path = "../solidcore", package = "solidcore-core", version = "=0.58.0-qubit.3.patched", registry = "qubit"}
+cad-mesh = {path = "../cad-mesh", package = "solidcore-cad-mesh", version = "=0.58.0-qubit.3.patched", registry = "qubit"}
+solidcore-record = {path = "../solidcore-record", package = "solidcore-record", version = "=0.58.0-qubit.3.patched", registry = "qubit"}
+solidcore-convert = {path = "../solidcore-convert", package = "solidcore-convert", version = "=0.58.0-qubit.3.patched", registry = "qubit"}
 serde = { version = "1", features = ["derive"] }
 thiserror.workspace = true
 # Constrained Delaunay triangulation, the general face method.
@@ -30,7 +30,7 @@ serde_json = { version = "1", features = ["float_roundtrip"] }
 # The frozen records under tests/data are gzipped JSON.
 flate2 = "1.1"
 # The mesh path's tests model their bodies (a box joined with a sphere) through the modelling API.
-solidcore-ops = { path = "../solidcore-ops" }
+solidcore-ops = {path = "../solidcore-ops", package = "solidcore-ops"}
 
 [lints]
 workspace = true

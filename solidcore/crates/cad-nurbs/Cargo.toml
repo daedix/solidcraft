@@ -1,9 +1,9 @@
 [package]
-name = "cad-nurbs"
+name = "solidcore-cad-nurbs"
 description = "The B-spline basis shared by kernels and the applications on them: basis functions, their derivatives and the knot span search, on plain knot vectors. Belongs to no kernel."
 edition.workspace = true
 license.workspace = true
-version.workspace = true
+version = "0.58.0-qubit.3.patched"
 rust-version.workspace = true
 repository = "https://github.com/tangency-labs/solidcore"
 keywords = ["cad", "nurbs", "b-spline"]
@@ -11,7 +11,11 @@ categories = ["mathematics"]
 
 # Layers §3: a kernel-neutral crate depends on no kernel and no geometry crate. This one has no
 # dependencies at all: its functions take knots and parameters as plain numbers.
+publish = ["qubit"]
 [dependencies]
 
 [lints]
 workspace = true
+
+[lib]
+name = "cad_nurbs"

@@ -12,8 +12,8 @@
 [package]
 edition = "2021"
 rust-version = "1.70.0"
-name = "glutin-winit"
-version = "0.5.0"
+name = "solidcraft-glutin-winit"
+version = "0.58.0-qubit.3.patched"
 authors = ["Kirill Chibisov <contact@kchibisov.com>"]
 description = "Glutin bootstrapping helpers with winit"
 readme = "README.md"
@@ -24,6 +24,10 @@ keywords = [
 ]
 license = "MIT"
 repository = "https://github.com/rust-windowing/glutin"
+publish = ["qubit"]
+
+[dependencies]
+winit = {version = "=0.58.0-qubit.3.patched", features = ["rwh_06"], default-features = false, path = "../../winit", package = "solidcraft-winit", registry = "qubit"}
 
 [dependencies.glutin]
 version = "0.32.0"
@@ -31,11 +35,6 @@ default-features = false
 
 [dependencies.raw-window-handle]
 version = "0.6"
-
-[dependencies.winit]
-version = "0.30.0"
-features = ["rwh_06"]
-default-features = false
 
 [build-dependencies.cfg_aliases]
 version = "0.2.1"
@@ -64,3 +63,6 @@ x11 = [
 ]
 
 [workspace]
+
+[lib]
+name = "glutin_winit"

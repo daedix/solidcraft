@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-gpu"
 description = "SolidCraft GPU rendering: the viewport's render pipelines, offscreen captures, and display tessellation plans evaluated in a compute shader"
-version.workspace = true
+version = "0.58.0-qubit.3.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -37,12 +38,12 @@ wgpu = { workspace = true, features = ["gles"] }
 [dev-dependencies]
 image = { workspace = true }
 # Tests join the render worker before they exit (`ImageHost::join_worker_for_test`).
-solidcraft-render = { workspace = true, features = ["test-support"] }
-solidcraft-kernel = { workspace = true, features = ["solidcore"] }
+solidcraft-render = {path = "../render", features = ["test-support"], package = "solidcraft-render"}
+solidcraft-kernel = {path = "../kernel", default-features = false, features = ["solidcore"], package = "solidcraft-kernel"}
 # Headless pictures of real designs (capture tests), built by the real kernel, solidcore, as in the
 # apps.
-solidcraft-engine = { workspace = true, features = ["bundled-render-library"] }
-solidcraft-io = { workspace = true }
+solidcraft-engine = {path = "../engine", default-features = false, features = ["bundled-render-library", "plugins"], package = "solidcraft-engine"}
+solidcraft-io = {path = "../io", default-features = false, features = [], package = "solidcraft-io"}
 serde_json = { workspace = true }
 # The HLSL the D3D12 backend compiles (tests check it suits FXC).
 naga = { workspace = true, features = ["wgsl-in", "hlsl-out"] }

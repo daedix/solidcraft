@@ -1,6 +1,5 @@
 [package]
-name = "egui"
-version.workspace = true
+name = "solidcraft-egui"
 authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
 description = "An easy-to-use immediate mode GUI that runs on both web and native"
 edition.workspace = true
@@ -11,7 +10,9 @@ readme = "../../README.md"
 repository = "https://github.com/emilk/egui"
 categories = ["gui", "game-development"]
 keywords = ["gui", "imgui", "immediate", "portable", "gamedev"]
-include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml"]
+include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT"]
+version = "0.58.0-qubit.3.patched"
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -22,6 +23,7 @@ rustdoc-args = ["--generate-link-to-definition"]
 targets = ["x86_64-unknown-linux-gnu", "wasm32-unknown-unknown"]
 
 [lib]
+name = "egui"
 
 
 [features]

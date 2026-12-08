@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-viewport-egui"
 description = "The shared viewport renderer in an egui window: its GPU pipelines drawn in egui-wgpu paint callbacks over a background the host paints"
-version.workspace = true
+version = "0.58.0-qubit.3.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

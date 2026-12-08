@@ -1,11 +1,12 @@
 [package]
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
-include = ["**"]
+include = ["**", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
 name = "solidcraft-doc"
 description = "SolidCraft document model: parameters and expressions, sketches and features on a parametric timeline, incremental evaluation"
-version.workspace = true
+version = "0.58.0-qubit.3.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

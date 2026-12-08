@@ -3,7 +3,7 @@ name = "solidcore-failure"
 description = "The plain data of a solidcore failure: its stable kinds, the registry of their codes, and how a caller responds to each. Depends on no workspace crate."
 edition.workspace = true
 license.workspace = true
-version.workspace = true
+version = "0.58.0-qubit.3.patched"
 rust-version.workspace = true
 repository = "https://github.com/tangency-labs/solidcore"
 keywords = ["cad", "brep", "error"]
@@ -11,6 +11,7 @@ categories = ["data-structures"]
 
 # Layers §3: layer 0, beside cad-values. It depends on no workspace crate, so the operations and
 # an application's kernel interface name a failure's kind without depending on the kernel.
+publish = ["qubit"]
 [dependencies]
 
 [lints]

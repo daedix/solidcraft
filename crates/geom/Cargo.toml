@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-geom"
 description = "SolidCraft geometry foundation: vectors, planes, frames, meshes and their measures"
-version.workspace = true
+version = "0.58.0-qubit.3.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

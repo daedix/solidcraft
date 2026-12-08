@@ -3,11 +3,11 @@ name = "solidcore-cadir"
 description = "CADIR, cadmpeg's neutral CAD model, read into B-rep records: each body's faces, edges and vertices on their curves and surfaces, assembled as the STEP reader assembles its solids; and B-rep records written into CADIR"
 edition = "2024"
 license.workspace = true
-version.workspace = true
-publish = false
+publish = ["qubit"]
 
 # solidcore's hard rules (no unsafe, no unwrap/expect/panic, no unchecked indexing), as
 # solidcore-step has them.
+version = "0.58.0-qubit.3.patched"
 [lints.rust]
 unsafe_code = "forbid"
 
@@ -25,10 +25,10 @@ neg_cmp_op_on_partial_ord = "allow"
 # The model read (Apache-2.0); pinned to the release SolidCraft links, whose wire form and
 # conventions this reader was written against.
 cadmpeg-ir = "=0.6.12"
-solidcore = { path = "../solidcore" }
-solidcore-ops = { path = "../solidcore-ops" }
-solidcore-record = { path = "../solidcore-record" }
-solidcore-step = { path = "../solidcore-step" }
+solidcore = {path = "../solidcore", package = "solidcore-core", version = "=0.58.0-qubit.3.patched", registry = "qubit"}
+solidcore-ops = {path = "../solidcore-ops", package = "solidcore-ops", version = "=0.58.0-qubit.3.patched", registry = "qubit"}
+solidcore-record = {path = "../solidcore-record", package = "solidcore-record", version = "=0.58.0-qubit.3.patched", registry = "qubit"}
+solidcore-step = {path = "../solidcore-step", package = "solidcore-step", version = "=0.58.0-qubit.3.patched", registry = "qubit"}
 
 # cadmpeg's own example models (a unit cube) as test input; the kernel cases' operand records
 # (gzip, as solidcore-record's corpus check reads them) as records to write.

@@ -1,6 +1,5 @@
 [package]
-name = "epaint"
-version.workspace = true
+name = "solidcraft-epaint"
 authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
 description = "Minimal 2D graphics library for GUI work"
 edition.workspace = true
@@ -11,7 +10,9 @@ readme = "README.md"
 repository = "https://github.com/emilk/egui/tree/main/crates/epaint"
 categories = ["graphics", "gui"]
 keywords = ["graphics", "gui", "egui"]
-include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml"]
+include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT"]
+version = "0.58.0-qubit.3.patched"
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -21,6 +22,7 @@ all-features = true
 rustdoc-args = ["--generate-link-to-definition"]
 
 [lib]
+name = "epaint"
 
 
 [features]

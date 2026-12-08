@@ -1,11 +1,12 @@
 [package]
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
-include = ["**"]
+include = ["**", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
 name = "solidcraft-mcp"
 description = "SolidCraft MCP server: JSON-RPC 2.0 over stdio, driving a headless session or the running app"
-version.workspace = true
+version = "0.58.0-qubit.3.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -20,7 +21,7 @@ serde_json = { workspace = true }
 
 [dev-dependencies]
 # The renderer `solidcraft-cli mcp` installs, so the tests' screenshots are drawn as the server's.
-solidcraft-gpu = { workspace = true }
+solidcraft-gpu = {path = "../gpu", features = [], package = "solidcraft-gpu"}
 # Synthetic reference pictures for the compare_picture test.
 image = { workspace = true }
 # A temporary folder per test, removed when the test ends, a failure included.

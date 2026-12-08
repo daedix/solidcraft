@@ -3,7 +3,6 @@ name = "solidcore-record"
 description = "Geometry as data: the portable B-rep record, its serde form, structural validation and the native body file. Computes no geometry."
 edition = "2024"
 license.workspace = true
-version.workspace = true
 # Let chains (edition 2024, Rust 1.88).
 rust-version = "1.88"
 repository = "https://github.com/tangency-labs/solidcore"
@@ -11,9 +10,11 @@ keywords = ["cad", "brep", "nurbs", "geometry", "serde"]
 categories = ["data-structures", "encoding", "science"]
 
 # Layers §3: the record depends on no geometry crate, and on no maths crate (§4).
+version = "0.58.0-qubit.3.patched"
+publish = ["qubit"]
 [dependencies]
 # The kernel-neutral values (points, planes, profiles), re-exported under the record's paths.
-cad-values = { version = "0.1.0", path = "../cad-values" }
+cad-values = {version = "=0.58.0-qubit.3.patched", path = "../cad-values", package = "solidcore-cad-values", registry = "qubit"}
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["float_roundtrip"] }
 thiserror.workspace = true

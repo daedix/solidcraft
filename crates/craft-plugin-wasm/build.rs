@@ -1,7 +1,7 @@
 use std::{env, error::Error, fs, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn Error>> {
-    let wit = "../craft-plugin/wit/plugin.wit";
+    let wit = "package-wit/wit/plugin.wit";
     println!("cargo:rerun-if-changed={wit}");
     let source = fs::read_to_string(wit)?;
     let package =
@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let importer = format!(
         "mod importer_bindings {{\n\
              wasmtime::component::bindgen!({{\n\
-                 path: \"../craft-plugin/wit\",\n\
+                 path: \"package-wit/wit\",\n\
                  world: \"importer-plugin\",\n\
                  with: {{\n\
                      \"{package_name}/types\": super::bindings::{namespace}::{name}::types,\n\
@@ -38,7 +38,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let importer_storage = format!(
         "mod importer_storage_bindings {{\n\
              wasmtime::component::bindgen!({{\n\
-                 path: \"../craft-plugin/wit\",\n\
+                 path: \"package-wit/wit\",\n\
                  world: \"importer-plugin-with-storage\",\n\
                  with: {{\n\
                      \"{package_name}/types\": super::bindings::{namespace}::{name}::types,\n\
@@ -57,7 +57,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let dialog = format!(
         "mod importer_dialog_bindings {{\n\
              wasmtime::component::bindgen!({{\n\
-                 path: \"../craft-plugin/wit\",\n\
+                 path: \"package-wit/wit\",\n\
                  world: \"importer-dialog-plugin\",\n\
                  with: {{\n\
                      \"{package_name}/types\": super::bindings::{namespace}::{name}::types,\n\
@@ -74,7 +74,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     );
     fs::write(PathBuf::from(env::var("OUT_DIR")?).join("dialog.rs"), dialog)?;
     let folders = format!(
-        "mod folder_bindings {{ wasmtime::component::bindgen!({{ path: \"../craft-plugin/wit\", world: \"folder-reader\", with: {{ \"{package_name}/types\": super::bindings::{namespace}::{name}::types }} }}); }}\n\
+        "mod folder_bindings {{ wasmtime::component::bindgen!({{ path: \"package-wit/wit\", world: \"folder-reader\", with: {{ \"{package_name}/types\": super::bindings::{namespace}::{name}::types }} }}); }}\n\
          use folder_bindings::{namespace}::{name}::folders;\n"
     );
     fs::write(PathBuf::from(env::var("OUT_DIR")?).join("folders.rs"), folders)?;
@@ -83,7 +83,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let exporter = format!(
         "mod exporter_bindings {{\n\
              wasmtime::component::bindgen!({{\n\
-                 path: \"../craft-plugin/wit\",\n\
+                 path: \"package-wit/wit\",\n\
                  world: \"exporter-plugin\",\n\
                  with: {{\n\
                      \"{package_name}/types\": super::bindings::{namespace}::{name}::types,\n\
@@ -100,7 +100,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let panel = format!(
         "mod panel_bindings {{\n\
              wasmtime::component::bindgen!({{\n\
-                 path: \"../craft-plugin/wit\",\n\
+                 path: \"package-wit/wit\",\n\
                  world: \"panel-plugin\",\n\
                  with: {{\n\
                      \"{package_name}/types\": super::bindings::{namespace}::{name}::types,\n\
@@ -122,7 +122,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     fs::write(PathBuf::from(env::var("OUT_DIR")?).join("panels.rs"), panel)?;
     // Keep the shipped 0.1 WIT frozen. Only the optional export world is additive, generated
     // against its original error type so legacy command/importer bindings remain unchanged.
-    let older = "../craft-plugin/wit-0.1/plugin.wit";
+    let older = "package-wit/wit-0.1/plugin.wit";
     println!("cargo:rerun-if-changed={older}");
     let (_, additive) = source.split_once("\ninterface dialog-provider").ok_or("missing dialog interfaces")?;
     let older_wit = format!("{}\ninterface dialog-provider{additive}", fs::read_to_string(older)?);

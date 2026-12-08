@@ -1,6 +1,5 @@
 [package]
-name = "egui_system_font_provider"
-version.workspace = true
+name = "solidcraft-egui-system-font-provider"
 authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
 description = "Load system fonts on demand for characters the egui fonts lack"
 edition.workspace = true
@@ -11,7 +10,9 @@ readme = "README.md"
 repository = "https://github.com/emilk/egui/tree/main/crates/egui_system_font_provider"
 categories = ["gui"]
 keywords = ["egui", "gui", "fonts", "text"]
-include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml"]
+include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT"]
+version = "0.58.0-qubit.3.patched"
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -21,6 +22,7 @@ all-features = true
 rustdoc-args = ["--generate-link-to-definition"]
 
 [lib]
+name = "egui_system_font_provider"
 
 
 [dependencies]
@@ -34,4 +36,4 @@ sys-locale.workspace = true
 unicode-script.workspace = true
 
 [dev-dependencies]
-egui.workspace = true
+egui = {path = "../egui", default-features = false, features = [], package = "solidcraft-egui"}

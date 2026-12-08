@@ -1,6 +1,5 @@
 [package]
-name = "egui_glow"
-version.workspace = true
+name = "solidcraft-egui-glow"
 authors = ["Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
 description = "Bindings for using egui natively using the glow library"
 edition.workspace = true
@@ -17,7 +16,11 @@ include = [
   "**/*.rs",
   "Cargo.toml",
   "src/shader/*.glsl",
+  "LICENSE-APACHE",
+  "LICENSE-MIT",
 ]
+version = "0.58.0-qubit.3.patched"
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -68,8 +71,11 @@ winit = { workspace = true, optional = true, default-features = false, features 
 
 [dev-dependencies]
 glutin = { workspace = true, default-features = true } # examples/pure_glow
-glutin-winit = { workspace = true, default-features = true }
+glutin-winit = {default-features = true, features = [], path = "../../../qubit-winit-adapters/glutin-winit", package = "solidcraft-glutin-winit"}
 
 [[example]]
 name = "pure_glow"
 required-features = ["winit", "egui/default_fonts"]
+
+[lib]
+name = "egui_glow"
