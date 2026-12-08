@@ -14,7 +14,8 @@ REGISTRY = "qubit"
 CRATES_IO = "https://github.com/rust-lang/crates.io-index"
 CONSUMER_ROOTS = {
     "solidcraft-control", "solidcraft-egui", "solidcraft-engine", "solidcraft-gpu",
-    "solidcraft-io", "solidcraft-kernel", "solidcraft-mcp", "solidcraft-viewport", "solidcraft-viewport-egui",
+    "solidcraft-io", "solidcraft-kernel", "solidcraft-kernel-api", "solidcraft-mcp",
+    "solidcraft-viewport", "solidcraft-viewport-egui",
     "solidcraft-viewport-gpu",
     "solidcraft-control-egui", "solidcraft-eframe", "solidcraft-space-mouse",
     "solidcraft-theme", "solidcraft-ui-registry", "solidcraft-ui-text-macros", "solidcraft-window-gpu",
@@ -160,7 +161,10 @@ def write_consumer(directory, packages):
     )
     (directory / "Cargo.toml").write_text(header + "\n".join(sorted(dependencies)) + "\n")
     code = """fn main() {
-    assert_eq!(solidcraft_kernel::active_backend(), "solidcore");
+    assert_eq!(
+        solidcraft_kernel::which(solidcraft_kernel_api::OpKind::Box),
+        solidcraft_kernel::Which::Solidcore,
+    );
     let mut session = solidcraft_engine::Session::default();
     session.execute("solid.box", &serde_json::json!({"length": 2, "width": 3, "height": 4}))
         .expect("create a solid");
@@ -169,8 +173,8 @@ def write_consumer(directory, packages):
     let viewport = solidcraft_viewport::Scene::default();
     let camera = solidcraft_viewport::Camera::default();
     assert!(solidcraft_viewport::render_png(&viewport, &camera, 16, 16).is_some());
-    let origin = egui::pos2(0.0, 0.0);
-    assert_eq!(solidcraft_viewport_egui::nearest_glyph([(1, origin)], origin, 1.0), Some((1, origin)));
+    let _: fn(&egui::Painter, egui::Rect, egui::Color32, Option<egui::Color32>, egui::Color32) =
+        solidcraft_viewport_egui::paint_background;
 }
 """
     (directory / "src/main.rs").write_text(code)

@@ -84,11 +84,26 @@ class Workspace:
                     self.package_paths[package["name"]] = path
 
     def restrict_kernel_backend(self):
-        path = self.root / "crates/kernel/Cargo.toml"
-        kernel = self.documents[path]
-        kernel["dependencies"].pop("occt-capi", None)
-        kernel.get("features", {}).pop("backend-occt", None)
+        for crate in ("kernel", "kernel-solidcore"):
+            path = self.root / "crates" / crate / "Cargo.toml"
+            kernel = self.documents.get(path)
+            if kernel is None:
+                continue
+            kernel.get("features", {}).pop("backend-occt", None)
+            if kernel["dependencies"].pop("occt-capi", None) is not None:
+                self.omit_occt_example(path, kernel)
 
+        # The release keeps upstream's feature guards, but Cargo cannot enable them.
+        lints = self.documents[self.root / "Cargo.toml"]["workspace"]["lints"]["rust"]
+        unexpected = lints.get("unexpected_cfgs")
+        if unexpected is None:
+            unexpected = tomlkit.inline_table()
+            unexpected["level"] = "warn"
+            unexpected["check-cfg"] = []
+            lints["unexpected_cfgs"] = unexpected
+        unexpected["check-cfg"].append('cfg(feature, values("backend-occt"))')
+
+    def omit_occt_example(self, path, kernel):
         # Keep the experimental source available in the snapshot without exposing
         # its example as an auto-discovered Cargo target.
         kernel["package"]["autoexamples"] = False
@@ -105,16 +120,6 @@ class Workspace:
             example["name"] = name
             examples.append(example)
         kernel["example"] = examples
-
-        # The release keeps upstream's feature guards, but Cargo cannot enable them.
-        lints = self.documents[self.root / "Cargo.toml"]["workspace"]["lints"]["rust"]
-        unexpected = lints.get("unexpected_cfgs")
-        if unexpected is None:
-            unexpected = tomlkit.inline_table()
-            unexpected["level"] = "warn"
-            unexpected["check-cfg"] = []
-            lints["unexpected_cfgs"] = unexpected
-        unexpected["check-cfg"].append('cfg(feature, values("backend-occt"))')
 
     def workspace(self, path):
         document = self.documents[path]
