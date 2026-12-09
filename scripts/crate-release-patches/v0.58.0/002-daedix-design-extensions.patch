@@ -1,0 +1,75 @@
+diff --git a/crates/io/src/formats.rs b/crates/io/src/formats.rs
+--- a/crates/io/src/formats.rs
++++ b/crates/io/src/formats.rs
+@@ -280,7 +280,7 @@
+     FormatSpec {
+         id: "design",
+         label: "SolidCraft design",
+-        extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], "json"],
++        extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], crate::DESIGN_EXTS[4], "json"],
+         role: Role::Design,
+         import: Some(ImportSpec { target: ImportTarget::Design, options: &[], native_only: false }),
+         export: None,
+@@ -288,7 +288,7 @@
+     FormatSpec {
+         id: "drawing",
+         label: "SolidCraft drawing",
+-        extensions: &[crate::DRAWING_EXT],
++        extensions: &crate::DRAWING_EXTS,
+         role: Role::Design,
+         import: Some(ImportSpec { target: ImportTarget::Drawing, options: &[], native_only: false }),
+         export: None,
+diff --git a/crates/io/src/lib.rs b/crates/io/src/lib.rs
+--- a/crates/io/src/lib.rs
++++ b/crates/io/src/lib.rs
+@@ -341,7 +341,7 @@
+ /// The extensions a design is saved as today, the default first: what Save As offers.
+ pub const SAVED_DESIGN_EXTS: [&str; 3] = [DESIGN_EXT, PART_EXT, ASSEMBLY_EXT];
+ /// Every extension a design file may have, current first.
+-pub const DESIGN_EXTS: [&str; 4] = [DESIGN_EXT, PART_EXT, ASSEMBLY_EXT, LEGACY_DESIGN_EXTS[0]];
++pub const DESIGN_EXTS: [&str; 5] = [DESIGN_EXT, PART_EXT, ASSEMBLY_EXT, LEGACY_DESIGN_EXTS[0], "ddx"];
+
+ /// Is this extension (without the dot) one a design file may have (`sc` or a legacy one), any case?
+ pub fn is_design_ext(ext: &str) -> bool {
+@@ -360,10 +360,12 @@
+ /// Drawing file extension: a drawing is a file of its own beside the designs it draws. Short and
+ /// plain, as the browsers' file pickers take only ASCII letters, digits, `+` and `.`, up to 16 long.
+ pub const DRAWING_EXT: &str = "scdwg";
++/// Drawing extensions accepted by the document loader.
++pub const DRAWING_EXTS: [&str; 2] = [DRAWING_EXT, "ddxdwg"];
+
+ /// Is this a drawing file name (`.scdwg`, any case)?
+ pub fn is_drawing_path(path: &str) -> bool {
+-    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case(DRAWING_EXT))
++    std::path::Path::new(path).extension().and_then(|e| e.to_str()).is_some_and(|e| DRAWING_EXTS.iter().any(|x| e.eq_ignore_ascii_case(x)))
+ }
+
+ /// Drawing template file extension (`drawing.template.save`): a drawing container holding the
+@@ -372,7 +374,7 @@
+ /// Every container extension a template is read from: [`TEMPLATE_EXT`], and [`DRAWING_EXT`], as a
+ /// template is a drawing container without views (templates were saved as drawing files before).
+ /// Templates are only written as [`TEMPLATE_EXT`].
+-pub const TEMPLATE_EXTS: [&str; 2] = [TEMPLATE_EXT, DRAWING_EXT];
++pub const TEMPLATE_EXTS: [&str; 3] = [TEMPLATE_EXT, DRAWING_EXTS[0], DRAWING_EXTS[1]];
+
+ /// Is this a file name a template container is read from (`.scdwgt`, or a `.scdwg` drawing), any
+ /// case? A plain `.json` template is not a container and is not one.
+@@ -3226,13 +3228,16 @@
+         assert_eq!(Format::from_name("NEW.SC").unwrap(), Format::Design);
+         assert!(!is_design_path("/d/old.SOLVECRAFT") && is_design_path("older.solidcraft") && is_design_path("new.sc") && !is_design_path("a.step"));
+         assert_eq!(DESIGN_EXT, "sc");
+-        assert_eq!(DESIGN_EXTS, ["sc", "scprt", "scasm", "solidcraft"], "the extensions saved today first, then every older one");
++        assert_eq!(DESIGN_EXTS, ["sc", "scprt", "scasm", "solidcraft", "ddx"], "the saved extensions come first");
+         // A part and an assembly file are design files under another name.
+         for name in ["bracket.scprt", "FRAME.SCASM"] {
+             assert!(is_design_path(name) && is_design_container_path(std::path::Path::new(name)), "{name}");
+             assert_eq!(Format::from_name(name).unwrap(), Format::Design, "{name}");
+         }
+-        assert!(!is_design_path("bracket.scdwg") && is_drawing_path("bracket.scdwg"), "a drawing file is no design");
++        for name in ["bracket.scdwg", "bracket.DDXDWG"] {
++            assert!(!is_design_path(name) && is_drawing_path(name), "a drawing file is no design");
++            assert!(is_template_path(name));
++        }
+         assert!(read_stl(&[0u8; 10]).is_err());
+         let mut fake = vec![0u8; 84];
+         fake[80..84].copy_from_slice(&u32::MAX.to_le_bytes());
