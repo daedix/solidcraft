@@ -280,7 +280,7 @@ pub static FORMATS: &[FormatSpec] = &[
     FormatSpec {
         id: "design",
         label: "SolidCraft design",
-        extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], "json"],
+        extensions: &[crate::DESIGN_EXTS[0], crate::DESIGN_EXTS[1], crate::DESIGN_EXTS[2], crate::DESIGN_EXTS[3], crate::DESIGN_EXTS[4], "json"],
         role: Role::Design,
         import: Some(ImportSpec { target: ImportTarget::Design, options: &[], native_only: false }),
         export: None,
@@ -288,7 +288,7 @@ pub static FORMATS: &[FormatSpec] = &[
     FormatSpec {
         id: "drawing",
         label: "SolidCraft drawing",
-        extensions: &[crate::DRAWING_EXT],
+        extensions: &crate::DRAWING_EXTS,
         role: Role::Design,
         import: Some(ImportSpec { target: ImportTarget::Drawing, options: &[], native_only: false }),
         export: None,

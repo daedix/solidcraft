@@ -3051,8 +3051,8 @@ fn write(
     sign: bool,
     signing_key: Option<&str>,
 ) -> Result<Value> {
-    // A path outside the agent's folders says so first, whatever its name.
-    solidcraft_io::vfs::check(path).map_err(|e| EngineError::Other(e.to_string()))?;
+    // Verify the destination before preparing a save.
+    solidcraft_io::vfs::check_write(path).map_err(|e| EngineError::Other(e.to_string()))?;
     if s.forms_prototype.is_some() {
         return Err(bad(cmd, "finish or cancel the active Form before saving the design"));
     }
@@ -4871,7 +4871,7 @@ fn export_obj(s: &Session, path: &str, bodies: &[String], quality: solidcraft_io
     }
     targets.push((path.to_string(), files.obj.as_bytes()));
     for (t, _) in &targets {
-        solidcraft_io::vfs::check(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
+        solidcraft_io::vfs::check_write(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
     }
     let mut written: Vec<String> = Vec::new();
     for (t, bytes) in &targets {
@@ -5294,7 +5294,7 @@ fn write_package(path: &str, meshes: &[(String, Vec<u8>)], main: &[u8]) -> Resul
     let mut targets: Vec<(String, &[u8])> = meshes.iter().map(|(n, b)| (dir.join(n).to_string_lossy().to_string(), b.as_slice())).collect();
     targets.push((path.to_string(), main));
     for (t, _) in &targets {
-        solidcraft_io::vfs::check(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
+        solidcraft_io::vfs::check_write(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
     }
     let mut written: Vec<String> = Vec::new();
     for (t, bytes) in &targets {
@@ -5425,7 +5425,7 @@ fn export_urdf(s: &Session, cmd: &str, path: &str, p: &Value) -> Result<Value> {
         pkg.meshes.iter().map(|(n, b)| (folder.join(format!("{name_start}{n}")).to_string_lossy().to_string(), b.as_slice())).collect();
     targets.push((path.to_string(), pkg.xml.as_bytes()));
     for (t, _) in &targets {
-        solidcraft_io::vfs::check(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
+        solidcraft_io::vfs::check_write(t).map_err(|e| EngineError::Other(format!("{t}: {e}")))?;
     }
     if !pkg.meshes.is_empty() && solidcraft_io::safe_write::is_document_portal_grant_parent(&folder) {
         return Err(bad(cmd, "Save the URDF in Documents or give SolidCraft access to the export folder so it can write the meshes."));

@@ -46,7 +46,7 @@ mod imp {
         Ok(out)
     }
     pub fn write(path: &str, bytes: &[u8]) -> Result<()> {
-        check(path)?;
+        check_write(path)?;
         touched();
         std::fs::write(path, bytes)
     }
@@ -90,13 +90,13 @@ mod imp {
         }
     }
     pub fn remove(path: &str) -> Result<()> {
-        check(path)?;
+        check_write(path)?;
         touched();
         std::fs::remove_file(path)
     }
     /// A folder and the folders above it, where missing.
     pub fn create_dir_all(path: &str) -> Result<()> {
-        check(path)?;
+        check_write(path)?;
         touched();
         std::fs::create_dir_all(path)
     }
@@ -610,16 +610,16 @@ impl PathScope {
 
     /// Whether `path` lies inside one of the folders, after following symlinks and `..`.
     pub fn check(&self, path: &str) -> Result<()> {
-        self.check_path(path, false)
+        self.check_path(path, false, false)
     }
 
     /// Check a destination whose parent directories may not exist yet, without creating them.
     /// Existing ancestors still resolve through symlinks; missing components must be normal names.
     pub fn check_new(&self, path: &str) -> Result<()> {
-        self.check_path(path, true)
+        self.check_path(path, true, false)
     }
 
-    fn check_path(&self, path: &str, new: bool) -> Result<()> {
+    fn check_path(&self, path: &str, new: bool, write: bool) -> Result<()> {
         let refused = || {
             let roots: Vec<String> = self.roots.iter().chain(&self.design_roots).map(|r| r.display().to_string()).collect();
             // A rejected folder is named by its supplied spelling and by its absolute one, so
@@ -670,7 +670,13 @@ impl PathScope {
         if cfg!(windows) && !local_drive_path(&resolved) {
             return Err(windows("only paths on a local drive"));
         }
-        if self.contains(&resolved) { Ok(()) } else { Err(refused()) }
+        if !self.contains(&resolved) {
+            return Err(refused());
+        }
+        if write {
+            check_read_only_roots(|| Some(resolved))?;
+        }
+        Ok(())
     }
 
     /// Whether the resolved path `p` lies inside one of the folders.
@@ -1151,16 +1157,64 @@ impl ThreadContext {
     }
 }
 
-/// Refuse `path` if a scope is active and it lies outside. Code that reaches the disk without
-/// going through this module calls it first. In the browser files are the host's, never the
-/// disk, so there is nothing to confine.
-// ponytail: checked then opened, so a local process racing a symlink swap in an allowed folder
-// could still redirect one call; opening by handle (openat/O_NOFOLLOW) would close that.
+static READ_ONLY_DIRS: std::sync::RwLock<Vec<std::sync::Weak<std::path::PathBuf>>> = std::sync::RwLock::new(Vec::new());
+
+/// Protect a host-owned directory until the returned handle and its clones are dropped.
+/// Protection applies across threads to VFS writes, including generated companion files.
+pub fn protect_read_only_dir(dir: &std::path::Path) -> Result<std::sync::Arc<std::path::PathBuf>> {
+    let dir = std::sync::Arc::new(dir.canonicalize()?);
+    let mut roots = READ_ONLY_DIRS.write().map_err(|_| Error::other("read-only directory registry unavailable"))?;
+    roots.retain(|root| root.strong_count() != 0);
+    roots.push(std::sync::Arc::downgrade(&dir));
+    Ok(dir)
+}
+
+fn check_read_only_roots(destination: impl FnOnce() -> Option<std::path::PathBuf>) -> Result<()> {
+    let roots = READ_ONLY_DIRS.read().map_err(|_| Error::other("read-only directory registry unavailable"))?;
+    let mut roots = roots.iter().filter_map(std::sync::Weak::upgrade).peekable();
+    if roots.peek().is_some()
+        && let Some(path) = destination()
+        && roots.any(|root| path.starts_with(root.as_path()))
+    {
+        return Err(Error::new(ErrorKind::PermissionDenied, "session attachments are read-only"));
+    }
+    Ok(())
+}
+
+/// Check host-owned read-only directories before submitting a write whose parents may be absent.
+/// The caller still checks the path itself and any active scope when it performs the write.
+pub fn check_write_destination(path: &str) -> Result<()> {
+    check_write_path(std::path::Path::new(path))
+}
+
+/// Check host-owned protection for native atomic writers with an already-authorized path.
+pub(crate) fn check_write_path(path: &std::path::Path) -> Result<()> {
+    if cfg!(target_arch = "wasm32") || path.as_os_str().is_empty() || (cfg!(windows) && windows_refusal(&path.to_string_lossy()).is_some()) {
+        return Ok(());
+    }
+    check_read_only_roots(|| resolve_new(path).ok().filter(|path| !cfg!(windows) || local_drive_path(path)))
+}
+
+/// Refuse `path` if a scope is active and it lies outside. In the browser all files are host-owned.
 pub fn check(path: &str) -> Result<()> {
     if cfg!(target_arch = "wasm32") {
         return Ok(());
     }
     SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check(path)))
+}
+
+/// Authorize a write to `path` under the current host and scope restrictions.
+/// Code that writes directly to disk calls this first.
+// ponytail: checked then opened, so a local process racing a symlink swap in an allowed folder
+// could still redirect one call; opening by handle (openat/O_NOFOLLOW) would close that.
+pub fn check_write(path: &str) -> Result<()> {
+    if cfg!(target_arch = "wasm32") {
+        return Ok(());
+    }
+    SCOPE.with(|s| match s.borrow().as_ref() {
+        Some(scope) => scope.check_path(path, false, true),
+        None => check_write_destination(path),
+    })
 }
 
 /// Read `path` although an agent's scope would refuse it, when it is a file of one of the
@@ -1196,7 +1250,10 @@ pub fn check_new(path: &str) -> Result<()> {
     if cfg!(target_arch = "wasm32") {
         return Ok(());
     }
-    SCOPE.with(|s| s.borrow().as_ref().map_or(Ok(()), |scope| scope.check_new(path)))
+    SCOPE.with(|s| match s.borrow().as_ref() {
+        Some(scope) => scope.check_path(path, true, true),
+        None => check_write_destination(path),
+    })
 }
 
 /// The start of a path that names a file in one of a plugin's granted folders by the grant's
@@ -1673,6 +1730,30 @@ mod tests {
         assert!(PathScope::new([]).with_design(Some("/part.solidcraft")).design_roots().is_empty());
         assert!(PathScope::new([]).with_design(Some(&s(base.join("missing/p.solidcraft")))).design_roots().is_empty());
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    #[test]
+    fn host_read_only_directory_allows_reads_and_blocks_mutations_until_released() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("attachments");
+        std::fs::create_dir(&dir).unwrap();
+        let file = dir.join("input.sc");
+        std::fs::write(&file, b"original").unwrap();
+        let lease = super::protect_read_only_dir(&dir).unwrap();
+        let path = file.to_string_lossy();
+        let future = dir.join("output/nested");
+        super::scoped(Some(super::PathScope::new([root.path().to_path_buf()])), || {
+            assert_eq!(super::read(&path, 64).unwrap(), b"original");
+            assert_eq!(super::write(&path, b"overwrite").unwrap_err().kind(), super::ErrorKind::PermissionDenied);
+            assert_eq!(super::remove(&path).unwrap_err().kind(), super::ErrorKind::PermissionDenied);
+            assert_eq!(super::create_new_dir_all(&future.to_string_lossy()).unwrap_err().kind(), super::ErrorKind::PermissionDenied);
+        });
+        assert_eq!(crate::safe_write::write_atomic(&file, b"overwrite", false).unwrap_err().kind(), super::ErrorKind::PermissionDenied);
+        assert_eq!(std::fs::read(&file).unwrap(), b"original");
+        drop(lease);
+        super::write(&path, b"allowed").unwrap();
+        assert_eq!(super::read(&path, 64).unwrap(), b"allowed");
     }
 
     #[cfg(not(target_arch = "wasm32"))]

@@ -5,8 +5,12 @@ use std::path::Path;
 #[cfg(not(target_arch = "wasm32"))]
 pub fn transfer(source: &str, destination: &str, original: &[u8], contents: &[u8], moving: bool) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind, Write};
-    crate::vfs::check(source)?;
-    crate::vfs::check(destination)?;
+    if moving {
+        crate::vfs::check_write(source)?;
+    } else {
+        crate::vfs::check(source)?;
+    }
+    crate::vfs::check_write(destination)?;
     let source = Path::new(source);
     let destination = Path::new(destination);
     if !std::fs::symlink_metadata(source)?.file_type().is_file() {
@@ -89,7 +93,7 @@ pub fn transfer(_: &str, _: &str, _: &[u8], _: &[u8], _: bool) -> std::io::Resul
 }
 
 pub fn trash(path: &str) -> std::io::Result<()> {
-    crate::vfs::check(path)?;
+    crate::vfs::check_write(path)?;
     #[cfg(not(target_arch = "wasm32"))]
     {
         if !std::fs::symlink_metadata(Path::new(path))?.file_type().is_file() {

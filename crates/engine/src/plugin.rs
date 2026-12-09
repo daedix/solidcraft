@@ -1448,13 +1448,19 @@ impl PluginHost for SolidCraftHost {
             .collect()
     }
     fn authorize_file_path(&self, path: &Path, write: bool) -> craft_plugin::Result<()> {
+        let path_text = path.to_string_lossy();
         if let Some(scope) = solidcraft_io::vfs::current_scope() {
-            // A write may make folders that do not exist yet (`write-file`): its nearest existing
-            // ancestor must be in scope, as with `check_new`. A read needs the whole path to exist.
-            let allowed = if write { scope.check_new(&path.to_string_lossy()) } else { scope.check(&path.to_string_lossy()) };
-            return allowed.map_err(|e| HostError::PermissionDenied { permission: e.to_string() });
+            // A write may make folders that do not exist yet: it checks the nearest existing
+            // ancestor. A read needs the whole path to exist.
+            let allowed = if write { scope.check_new(&path_text) } else { scope.check(&path_text) };
+            allowed.map_err(|e| HostError::PermissionDenied { permission: e.to_string() })?;
+        } else {
+            grant_covers(&self.session.plugin_state.file_grants, path, write)?;
         }
-        grant_covers(&self.session.plugin_state.file_grants, path, write)
+        if write {
+            solidcraft_io::vfs::check_write_destination(&path_text).map_err(|e| HostError::PermissionDenied { permission: e.to_string() })?;
+        }
+        Ok(())
     }
     fn authorize_input_file_path(&self, path: &Path) -> craft_plugin::Result<()> {
         if cfg!(windows)

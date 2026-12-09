@@ -4690,6 +4690,20 @@ fn a_write_may_reach_a_missing_folder_exactly_when_its_nearest_existing_folder_i
         }
     });
     assert!(!root.join("New").exists() && !outside.join("New").exists(), "checking creates nothing");
+    let attachments = root.join("attachments");
+    std::fs::create_dir(&attachments).unwrap();
+    let input = attachments.join("input.json");
+    std::fs::write(&input, b"{}").unwrap();
+    let protection = solidcraft_io::vfs::protect_read_only_dir(&attachments).unwrap();
+    for scope in [None, Some(solidcraft_io::vfs::PathScope::new([root.clone()]))] {
+        solidcraft_io::vfs::scoped(scope, || {
+            assert!(host.authorize_file_path(&input, false).is_ok());
+            assert!(host.authorize_file_path(&input, true).is_err());
+            assert!(host.authorize_file_path(&attachments.join("new.json"), true).is_err());
+            assert!(host.authorize_file_path(&root.join("new.json"), true).is_ok());
+        });
+    }
+    drop(protection);
     let _ = std::fs::remove_dir_all(&root);
     let _ = std::fs::remove_dir_all(&outside);
 }
