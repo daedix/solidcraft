@@ -106,7 +106,7 @@ interprocess = "2.4"
 quick-xml = { workspace = true }
 # The window events eframe asks the app about before painting (`App::repaint_on_window_event`);
 # already in the tree through eframe.
-winit = { version = "0.30", default-features = false }
+winit = {version = "=0.58.0-qubit.4.patched", default-features = false, path = "../../vendor/winit", package = "solidcraft-winit", registry = "qubit"}
 
 [target.'cfg(target_os = "windows")'.dependencies]
 hidapi = { version = "2.6.7", default-features = false, features = ["windows-native"] }
@@ -142,7 +142,7 @@ winreg = "0.56"
 # The vendored winit's quiet window move (nothing drawn while the window is dragged by its title
 # bar), set from Preferences > Layout's `windows_smooth_window_drag` (src/native_frame.rs; already
 # in the tree through eframe).
-winit = { version = "0.30", default-features = false }
+winit = {version = "=0.58.0-qubit.4.patched", default-features = false, path = "../../vendor/winit", package = "solidcraft-winit", registry = "qubit"}
 
 [target.'cfg(target_os = "macos")'.dependencies]
 muda = { version = "0.21.2", default-features = false }
@@ -169,7 +169,7 @@ libc = "0.2"
 signal-hook = { version = "0.4.5", default-features = false, features = ["iterator"] }
 
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]
-winit = { version = "0.30", default-features = false, features = ["x11"] }
+winit = {version = "=0.58.0-qubit.4.patched", default-features = false, features = ["x11"], path = "../../vendor/winit", package = "solidcraft-winit", registry = "qubit"}
 # Bringing the window forward on X11 when a close asks about unsaved designs (src/come_forward.rs):
 # the window's id, and the window manager request winit doesn't send (MIT OR Apache-2.0; both
 # already in the tree through eframe and winit).

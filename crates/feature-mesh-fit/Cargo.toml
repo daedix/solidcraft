@@ -1,11 +1,12 @@
 [package]
 # Include the ignored inputs staged by scripts/package-inputs.py before cargo package/publish.
-include = ["**"]
+include = ["**", "LICENSE-APACHE", "LICENSE-MIT", "NOTICE"]
 name = "solidcraft-feature-mesh-fit"
 description = "SolidCraft mesh fitting and scan alignment: bodies rebuilt from meshes, and the Untessellator reconstruction (Convert Mesh's Reconstruct)"
-version.workspace = true
+version = "0.58.0-qubit.4.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

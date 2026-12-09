@@ -4,8 +4,9 @@ description = "The solidcore kernel's code; the solidcore crate re-exports it"
 edition.workspace = true
 license.workspace = true
 # Tracks the upstream SMLib release it is ported from and matched against (usd-brep v1.0.1).
-version = "1.0.1"
+version = "0.58.0-qubit.4.patched"
 rust-version.workspace = true
+publish = ["qubit"]
 
 
 [features]
@@ -17,11 +18,11 @@ profile = []
 
 [dependencies]
 # The plain data of a failure (its kinds and responses), shared with the crates above the kernel.
-solidcore-failure = { version = "0.1.0", path = "../solidcore-failure" }
+solidcore-failure = {version = "=0.58.0-qubit.4.patched", path = "../solidcore-failure", package = "solidcore-failure", registry = "qubit"}
 # Placement maths on plain numbers (affine maps, points), shared with applications that run no kernel.
-cad-geom = { version = "0.1.0", path = "../cad-geom" }
+cad-geom = {version = "=0.58.0-qubit.4.patched", path = "../cad-geom", package = "solidcore-cad-geom", registry = "qubit"}
 # The B-spline basis it shares with the applications (no kernel of its own: plain knots and numbers).
-cad-nurbs = { version = "0.1.0", path = "../cad-nurbs" }
+cad-nurbs = {version = "=0.58.0-qubit.4.patched", path = "../cad-nurbs", package = "solidcore-cad-nurbs", registry = "qubit"}
 serde = { version = "1", features = ["derive"] }
 spade = { version = "2.15", default-features = false, features = ["std"] }
 thiserror.workspace = true

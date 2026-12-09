@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-mcp-server"
 description = "MCP server machinery any app may share: JSON-RPC 2.0 over stdio, the MCP lifecycle, tool and resource methods, tool schemas and argument checks, image results"
-version.workspace = true
+version = "0.58.0-qubit.4.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

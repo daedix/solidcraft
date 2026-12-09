@@ -36,34 +36,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cad-mesh"
-version = "0.1.0"
-dependencies = [
- "cad-values",
- "serde",
-]
-
-[[package]]
-name = "cad-geom"
-version = "0.1.0"
-dependencies = [
- "cad-nurbs",
- "cad-values",
-]
-
-[[package]]
-name = "cad-nurbs"
-version = "0.1.0"
-
-[[package]]
-name = "cad-values"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "cadmpeg-core"
 version = "0.6.12"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -159,17 +131,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "diagnostics"
-version = "0.1.0"
-dependencies = [
- "miniz_oxide",
- "serde_json",
- "solidcore",
- "solidcore-convert",
- "solidcore-tess",
-]
-
-[[package]]
 name = "digest"
 version = "0.11.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -208,18 +169,6 @@ name = "foldhash"
 version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
-
-[[package]]
-name = "goldens"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
- "solidcore",
- "solidcore-record",
- "solidcore-ssi",
- "solidcore-step-export",
-]
 
 [[package]]
 name = "hashbrown"
@@ -432,8 +381,68 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d0d5d4b1981b8bbbb7aed204cae5726d683d5d6ac7e74ec54122ea28f315e7c8"
 
 [[package]]
-name = "solidcore"
-version = "1.0.1"
+name = "solidcore-blend"
+version = "0.58.0-qubit.4.patched"
+dependencies = [
+ "serde_json",
+ "solidcore-kernel",
+ "solidcore-sweep",
+]
+
+[[package]]
+name = "solidcore-cad-geom"
+version = "0.58.0-qubit.4.patched"
+dependencies = [
+ "solidcore-cad-nurbs",
+ "solidcore-cad-values",
+]
+
+[[package]]
+name = "solidcore-cad-mesh"
+version = "0.58.0-qubit.4.patched"
+dependencies = [
+ "serde",
+ "solidcore-cad-values",
+]
+
+[[package]]
+name = "solidcore-cad-nurbs"
+version = "0.58.0-qubit.4.patched"
+
+[[package]]
+name = "solidcore-cad-values"
+version = "0.58.0-qubit.4.patched"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "solidcore-cadir"
+version = "0.58.0-qubit.4.patched"
+dependencies = [
+ "cadmpeg-ir",
+ "flate2",
+ "serde_json",
+ "solidcore-core",
+ "solidcore-ops",
+ "solidcore-record",
+ "solidcore-step",
+]
+
+[[package]]
+name = "solidcore-convert"
+version = "0.58.0-qubit.4.patched"
+dependencies = [
+ "flate2",
+ "serde_json",
+ "solidcore-core",
+ "solidcore-record",
+]
+
+[[package]]
+name = "solidcore-core"
+version = "0.58.0-qubit.4.patched"
 dependencies = [
  "serde",
  "serde_json",
@@ -444,49 +453,17 @@ dependencies = [
 ]
 
 [[package]]
-name = "solidcore-blend"
-version = "1.0.1"
-dependencies = [
- "serde_json",
- "solidcore-kernel",
- "solidcore-sweep",
-]
-
-[[package]]
-name = "solidcore-cadir"
-version = "0.1.0"
-dependencies = [
- "cadmpeg-ir",
- "flate2",
- "serde_json",
- "solidcore",
- "solidcore-ops",
- "solidcore-record",
- "solidcore-step",
-]
-
-[[package]]
-name = "solidcore-convert"
-version = "0.1.0"
-dependencies = [
- "flate2",
- "serde_json",
- "solidcore",
- "solidcore-record",
-]
-
-[[package]]
 name = "solidcore-failure"
-version = "0.1.0"
+version = "0.58.0-qubit.4.patched"
 
 [[package]]
 name = "solidcore-kernel"
-version = "1.0.1"
+version = "0.58.0-qubit.4.patched"
 dependencies = [
- "cad-geom",
- "cad-nurbs",
  "serde",
  "serde_json",
+ "solidcore-cad-geom",
+ "solidcore-cad-nurbs",
  "solidcore-failure",
  "spade",
  "thiserror",
@@ -494,7 +471,7 @@ dependencies = [
 
 [[package]]
 name = "solidcore-offset"
-version = "1.0.1"
+version = "0.58.0-qubit.4.patched"
 dependencies = [
  "serde_json",
  "solidcore-blend",
@@ -504,72 +481,57 @@ dependencies = [
 
 [[package]]
 name = "solidcore-ops"
-version = "0.1.0"
+version = "0.58.0-qubit.4.patched"
 dependencies = [
- "cad-geom",
- "cad-nurbs",
  "flate2",
  "serde",
  "serde_json",
- "solidcore",
+ "solidcore-cad-geom",
+ "solidcore-cad-nurbs",
  "solidcore-convert",
+ "solidcore-core",
  "solidcore-record",
 ]
 
 [[package]]
 name = "solidcore-record"
-version = "0.1.0"
+version = "0.58.0-qubit.4.patched"
 dependencies = [
- "cad-values",
  "flate2",
  "serde",
  "serde_json",
+ "solidcore-cad-values",
  "thiserror",
 ]
 
 [[package]]
-name = "solidcore-ssi"
-version = "0.1.0"
-dependencies = [
- "solidcore",
-]
-
-[[package]]
 name = "solidcore-step"
-version = "0.1.0"
+version = "0.58.0-qubit.4.patched"
 dependencies = [
- "solidcore",
  "solidcore-convert",
+ "solidcore-core",
  "solidcore-ops",
  "solidcore-record",
 ]
 
 [[package]]
-name = "solidcore-step-export"
-version = "0.1.0"
-dependencies = [
- "solidcore",
- "solidcore-record",
-]
-
-[[package]]
 name = "solidcore-sweep"
-version = "1.0.1"
+version = "0.58.0-qubit.4.patched"
 dependencies = [
  "solidcore-kernel",
 ]
 
 [[package]]
 name = "solidcore-tess"
-version = "0.1.0"
+version = "0.58.0-qubit.4.patched"
 dependencies = [
- "cad-mesh",
  "flate2",
  "rayon",
  "serde",
  "serde_json",
- "solidcore",
+ "solidcore-cad-mesh",
  "solidcore-convert",
+ "solidcore-core",
  "solidcore-ops",
  "solidcore-record",
  "spade",
@@ -636,13 +598,6 @@ name = "unicode-ident"
 version = "1.0.27"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563"
-
-[[package]]
-name = "xtask"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
 
 [[package]]
 name = "zlib-rs"

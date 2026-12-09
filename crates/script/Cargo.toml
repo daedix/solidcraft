@@ -1,9 +1,10 @@
 [package]
-name = "craft-script"
+name = "solidcraft-script"
 description = "The one embedded script runtime: Rhai in a sandbox, with limits, Stop and typed errors"
-version.workspace = true
+version = "0.58.0-qubit.4.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true
@@ -12,3 +13,6 @@ workspace = true
 rhai = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+[lib]
+name = "craft_script"

@@ -1,9 +1,10 @@
 [package]
 name = "solidcraft-kernel-api"
 description = "SolidCraft's kernel interface: the Backend trait a kernel's adapter implements, the operations it is asked for, their inputs and its typed errors"
-version.workspace = true
+version = "0.58.0-qubit.4.patched"
 edition.workspace = true
 license.workspace = true
+publish = ["qubit"]
 
 [lints]
 workspace = true

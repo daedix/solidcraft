@@ -4,18 +4,19 @@ description = "solidcore's blend layer: fillets, chamfers, rounds, their corners
 edition.workspace = true
 license.workspace = true
 # The kernel's crates are released together under one version.
-version = "1.0.1"
+version = "0.58.0-qubit.4.patched"
 rust-version.workspace = true
+publish = ["qubit"]
 
 [features]
 profile = ["solidcore-kernel/profile", "solidcore-sweep/profile"]
 
 [dependencies]
-solidcore-kernel = { version = "1.0.1", path = "../solidcore-kernel" }
-solidcore-sweep = { version = "1.0.1", path = "../solidcore-sweep" }
+solidcore-kernel = {version = "=0.58.0-qubit.4.patched", path = "../solidcore-kernel", package = "solidcore-kernel", registry = "qubit"}
+solidcore-sweep = {version = "=0.58.0-qubit.4.patched", path = "../solidcore-sweep", package = "solidcore-sweep", registry = "qubit"}
 
 [dev-dependencies]
-solidcore-kernel = { version = "1.0.1", path = "../solidcore-kernel", features = ["test-support"] }
+solidcore-kernel = {path = "../solidcore-kernel", features = ["test-support"], package = "solidcore-kernel"}
 serde_json = { version = "1", features = ["float_roundtrip"] }
 
 [lints]

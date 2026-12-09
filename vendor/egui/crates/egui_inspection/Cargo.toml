@@ -1,8 +1,8 @@
 [package]
-name = "egui_inspection"
-version.workspace = true
+name = "solidcraft-egui-inspection"
 authors = ["Lucas Meurer <hi@lucasmerlin.me>", "Emil Ernerfeldt <emil.ernerfeldt@gmail.com>"]
 description = "Protocol and egui::Plugin for inspection of egui apps"
+version = "0.58.0-qubit.4.patched"
 edition.workspace = true
 rust-version.workspace = true
 homepage = "https://github.com/emilk/egui"
@@ -11,7 +11,8 @@ readme = "./README.md"
 repository = "https://github.com/emilk/egui"
 categories = ["gui", "development-tools::testing", "accessibility"]
 keywords = ["gui", "egui", "inspector", "accesskit", "mcp"]
-include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml"]
+include = ["../../LICENSE-APACHE", "../../LICENSE-MIT", "**/*.rs", "Cargo.toml", "LICENSE-APACHE", "LICENSE-MIT"]
+publish = ["qubit"]
 
 [package.metadata.docs.rs]
 all-features = true
@@ -41,3 +42,6 @@ document-features = { workspace = true, optional = true }
 
 [lints]
 workspace = true
+
+[lib]
+name = "egui_inspection"
